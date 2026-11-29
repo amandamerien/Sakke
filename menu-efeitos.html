@@ -1571,8 +1571,6 @@ if (!location.hash) window.scrollTo(0, 0);
   const toggle = more.querySelector(".more-toggle");
   const setOpen = open => { more.classList.toggle("open", open); toggle.setAttribute("aria-expanded", open); };
   toggle.onclick = () => setOpen(!more.classList.contains("open"));
-  // abre sozinho ao ir para um efeito
-  document.querySelector(".pager-next").addEventListener("click", () => setOpen(true));
 })();
 </script>
 </body>

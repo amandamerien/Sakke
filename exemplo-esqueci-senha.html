@@ -364,7 +364,7 @@ document.getElementById("voltar").addEventListener("click", () => { form.reset()
 /* Estados do fluxo (?estado=...), usados no menu */
 const estado = new URLSearchParams(location.search).get("estado");
 if (estado === "email") {
-  email.value = "amanda@sakke.com"; update();
+  email.value = "amanda@sekke.com"; update();
   submit.style.background = "var(--acao-hover)"; // no Figma o cursor está sobre o botão
 }
 if (estado === "enviado") showSent(true);

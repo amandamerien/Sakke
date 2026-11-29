@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" width="24" height="24" preserveAspectRatio="xMidYMid meet">
+<circle cx="26" cy="26" r="4.05518" fill="currentColor"></circle>
+<circle cx="38" cy="26" r="4.05518" fill="currentColor"></circle>
+<circle cx="26" cy="38" r="4.05518" fill="currentColor"></circle>
+<circle cx="38" cy="38" r="4.05518" fill="currentColor"></circle>
+<circle cx="4" cy="26" r="4.05518" fill="currentColor"></circle>
+<circle cx="4" cy="38" r="4.05518" fill="currentColor"></circle>
+<circle cx="60" cy="26" r="4.05518" fill="currentColor"></circle>
+<circle cx="60" cy="38" r="4.05518" fill="currentColor"></circle>
+<circle cx="26" cy="4" r="4.05518" fill="currentColor"></circle>
+<circle cx="38" cy="4" r="4.05518" fill="currentColor"></circle>
+<circle cx="26" cy="60" r="4.05518" fill="currentColor"></circle>
+<circle cx="38" cy="60" r="4.05518" fill="currentColor"></circle>
+</svg>

@@ -415,16 +415,22 @@ if (estado === "email") {
 if (estado === "enviado") showSent(true);
 
 /* Etapa 01 dentro do menu: um cursor clica no e-mail, digita e clica em
-   "Enviar link"; a tela passa para "Link enviado". As etapas do menu acompanham. */
+   "Enviar link"; a tela passa para "Link enviado", chega a notificação do e-mail
+   e o cursor clica nela para abrir o e-mail. As etapas do menu acompanham. */
 if ((!estado || estado === "esqueci") && window.DemoCursor && DemoCursor.enabled()) (async () => {
   await DemoCursor.whenVisible();
   const c = DemoCursor();
   await c.show();
   await c.moveTo(email); await c.click(email); await c.type(email, "amanda@sekke.com");
   await c.moveTo(submit); await c.click(submit);
-  await c.wait(1600);
+  await c.wait(1600);                                  // aparece "Link de recuperação enviado"
+  notificarEmail();                                   // chega a notificação do e-mail
+  await c.wait(1100);
+  const notif = document.querySelector(".notif");
+  notif.addEventListener("click", (e) => e.preventDefault(), { once: true });
+  await c.moveTo(notif); await c.click(notif);        // clica e abre o e-mail
   await c.hide();
-  DemoCursor.restart("email-redefinicao", 1400, "exemplo-email-redefinir.html"); // segue para o e-mail
+  DemoCursor.restart("email-redefinicao", 100, "exemplo-email-redefinir.html");
 })();
 </script>
 </body>

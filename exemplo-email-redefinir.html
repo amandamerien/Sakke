@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
 <!--
   Fluxo "Acesso → Esqueci a senha" (Figma Sakke): o e-mail de redefinição que a
-  pessoa recebe depois de pedir o link. "Redefinir senha" abre a tela de nova senha.
+  pessoa recebe depois de pedir o link, aberto numa janela no estilo do Mail. "Redefinir senha" abre a tela de nova senha.
   PP Neue Montreal é usada quando estiver instalada; senão, Geist.
 -->
 <style>
@@ -33,18 +33,33 @@
     background: var(--canvas); color: var(--texto-primario);
     font: 400 16px/1.4 var(--sans); -webkit-font-smoothing: antialiased;
   }
+  /* a página é a "área de trabalho"; o e-mail abre numa janela no estilo do Mail */
   .page {
-    min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
-    padding: clamp(48px, 20.6vh, 211px) 24px 48px;
+    min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 48px 24px;
+    --win: #2b2a2e; --win-bar: #323035; --win-line: #3d3b40; --win-txt: #a5a1aa; --win-ico: #a5a1aa;
   }
-  .wrap { width: 100%; max-width: 600px; display: flex; flex-direction: column; }
-
-  .subject { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
-  .subject small { font: 400 11px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--texto-placeholder); }
-  .subject strong { font-weight: 400; font-size: 16px; line-height: 1.2; }
+  html[data-tema="light"] .page { --win: #ffffff; --win-bar: #f1f0ef; --win-line: #e6e4e7; --win-txt: #57525b; --win-ico: #57525b; }
+  .janela {
+    width: 100%; max-width: 760px; border-radius: 14px; overflow: hidden; background: var(--win);
+    border: 1px solid var(--win-line); box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.2);
+  }
+  html[data-tema="light"] .janela { box-shadow: 0 24px 60px rgba(13,13,13,.10), 0 2px 6px rgba(13,13,13,.06); }
+  .barra { height: 52px; display: flex; align-items: center; gap: 22px; padding: 0 18px; background: var(--win-bar); border-bottom: 1px solid var(--win-line); }
+  .semaforo { display: flex; gap: 8px; margin-right: 10px; }
+  .semaforo span { width: 12px; height: 12px; border-radius: 50%; }
+  .semaforo span:nth-child(1) { background: #ff5f57; } .semaforo span:nth-child(2) { background: #febc2e; } .semaforo span:nth-child(3) { background: #28c840; }
+  .barra svg { display: block; color: var(--win-ico); }
+  .barra .fraco { opacity: .45; }
+  .cab { padding: 0 24px; }
+  .cab div { display: flex; gap: 8px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--win-line); font-size: 14px; color: var(--texto-primario); }
+  .cab dt { color: var(--win-txt); min-width: 64px; }
+  .cab dd { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cab .de b { font-weight: 500; }
+  .cab .de span { color: var(--win-txt); }
+  .corpo { padding: 32px 24px 28px; display: flex; flex-direction: column; align-items: center; }
 
   .mail {
-    padding: 48px; border-radius: 16px; background: var(--elevado); border: 1px solid var(--border-sutil);
+    width: 100%; max-width: 560px; padding: 44px; border-radius: 16px; background: var(--elevado); border: 1px solid var(--border-sutil);
     display: flex; flex-direction: column;
   }
   .logo { display: flex; align-items: center; gap: 12.567px; }
@@ -63,10 +78,12 @@
   .note { margin-top: 32px; font-size: 13px !important; color: var(--texto-placeholder) !important; }
   hr { margin: 32px 0; border: 0; height: 1px; background: var(--border-sutil); }
   .sign { font-size: 14px; color: var(--texto-primario) !important; }
-  .foot { margin-top: 24px; text-align: center; font-size: 12px; color: var(--texto-placeholder); }
+  .foot { margin-top: 20px; text-align: center; font-size: 12px; color: var(--texto-placeholder); }
 
   @media (max-width: 520px) {
-    .page { padding: 48px 16px 32px; }
+    .page { padding: 72px 12px 24px; }
+    .barra { gap: 14px; } .barra .some { display: none; }
+    .corpo { padding: 20px 12px; }
     .mail { padding: 28px; }
     .btn { align-self: stretch; }
   }
@@ -77,27 +94,29 @@
 </head>
 <body>
 <div class="page">
-  <div class="wrap">
-    <div class="subject">
-      <small>Assunto do e-mail</small>
-      <strong>Redefina sua senha | Sekke</strong>
+  <div class="janela" role="article" aria-label="E-mail: Redefina sua senha | Sekke">
+    <div class="barra" aria-hidden="true"><div class="semaforo"><span></span><span></span><span></span></div><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="m3.5 5.5 6.5 5 6.5-5"/></svg><span class="some"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h1M3 10h1M3 15h1M7 5h10M7 10h10M7 15h10"/></svg></span><span class="some"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 4 10l4 4"/><path d="M4 10h8a4 4 0 0 1 4 4v1"/></svg></span><span class="some fraco"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 8.5 9.2 14.8a3.2 3.2 0 0 1-4.5-4.5l6.6-6.6a2.1 2.1 0 0 1 3 3l-6.5 6.5a1 1 0 0 1-1.5-1.5l5.9-5.9"/></svg></span><span class="some"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v13M4 4h10l-2 3.5L14 11H4"/></svg></span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4.5h4V6M5.5 6l.8 10h7.4l.8-10"/></svg></div>
+    <dl class="cab">
+      <div class="de"><dt>De:</dt><dd><b>Sekke</b> <span>&lt;nao-responda@sekke.com&gt;</span></dd></div>
+      <div><dt>Para:</dt><dd>amanda@sekke.com</dd></div>
+      <div><dt>Assunto:</dt><dd>Redefina sua senha | Sekke</dd></div>
+    </dl>
+    <div class="corpo">
+      <article class="mail">
+        <div class="logo" aria-label="Sekke">
+          <img src="assets/login/sekke-brand-mark-reverse.svg" width="32.7507" height="32.7507" alt="" />
+          <img src="assets/login/sekke-wordmark-reverse.svg" width="93.6822" height="25.8959" alt="" />
+        </div>
+        <h1>Redefina sua senha</h1>
+        <p>Recebemos uma solicitação para redefinir a senha da sua conta Sekke.</p>
+        <p>Clique no botão abaixo para criar uma nova senha.</p>
+        <a class="btn" id="redefinir" href="exemplo-redefinir-senha.html?estado=redefinir">Redefinir senha</a>
+        <p class="note">Se você não solicitou a redefinição, ignore este e-mail. Sua senha permanecerá a mesma.</p>
+        <hr />
+        <p class="sign">Equipe Sekke</p>
+      </article>
+      <p class="foot">© 2026 Sekke. Todos os direitos reservados.</p>
     </div>
-
-    <article class="mail">
-      <div class="logo" aria-label="Sekke">
-        <img src="assets/login/sekke-brand-mark-reverse.svg" width="32.7507" height="32.7507" alt="" />
-        <img src="assets/login/sekke-wordmark-reverse.svg" width="93.6822" height="25.8959" alt="" />
-      </div>
-      <h1>Redefina sua senha</h1>
-      <p>Recebemos uma solicitação para redefinir a senha da sua conta Sekke.</p>
-      <p>Clique no botão abaixo para criar uma nova senha.</p>
-      <a class="btn" id="redefinir" href="exemplo-redefinir-senha.html?estado=redefinir">Redefinir senha</a>
-      <p class="note">Se você não solicitou a redefinição, ignore este e-mail. Sua senha permanecerá a mesma.</p>
-      <hr />
-      <p class="sign">Equipe Sekke</p>
-    </article>
-
-    <p class="foot">© 2026 Sekke. Todos os direitos reservados.</p>
   </div>
 </div>
 

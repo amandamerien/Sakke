@@ -11,8 +11,8 @@
 <!--
   Fluxo "Acesso → Cadastro", parte 2 (Figma Sakke): código de verificação.
   Estados: ?estado=codigo (vazio) · codigo-preenchido · codigo-invalido · criada.
-  Em "Testar como usuário" qualquer código de 6 dígitos passa. No menu, a animação
-  mostra um código errado (erro) e depois o certo, 482913.
+  Em "Testar como usuário" qualquer código de 6 dígitos passa. O estado
+  ?estado=codigo-invalido continua disponível, mas fica fora do menu.
   Fundo: Onboarding Effect. PP Neue Montreal é usada quando estiver instalada; senão, Geist.
 -->
 <style>
@@ -399,7 +399,7 @@ form.addEventListener("submit", (e) => {
   setTimeout(() => {                       // exemplo: aqui entraria a verificação no servidor
     setLoading(false);
     // "Testar como usuário": é só um teste (nenhum e-mail é enviado), então qualquer
-    // código de 6 dígitos passa. Só a animação do menu mostra o "Código inválido".
+    // código de 6 dígitos passa.
     const teste = window.parent === window;
     if (teste || code() === CODIGO_CERTO) { showCriada(true); report("criada"); }
     else { setInvalid(true); report("codigo-invalido"); }
@@ -414,8 +414,8 @@ if (estado === "criada") showCriada(true);
 if (estado === "codigo" && window.parent === window) boxes[0].focus();
 report(estado);
 
-/* Animação dentro do menu (em loop): o cursor digita um código errado, vê o
-   erro, digita o certo, verifica e a conta é criada; depois recomeça do cadastro. */
+/* Animação dentro do menu (em loop): o cursor digita o código, verifica e a
+   conta é criada; depois recomeça do cadastro. */
 async function digitar(c, v) {
   for (let i = 0; i < v.length; i++) {
     boxes[i].value = v[i];
@@ -428,12 +428,7 @@ if (estado === "codigo" && window.DemoCursor && DemoCursor.enabled()) (async () 
   const c = DemoCursor();
   await c.show();
   await c.moveTo(boxes[0], "center"); await c.click(boxes[0]);
-  await digitar(c, "482931");                       // código errado
-  await c.moveTo(submit); await c.click(submit);
-  await c.wait(2200);                               // loading + erro
-  await c.moveTo(boxes[0], "center"); await c.click(boxes[0]);
-  setCode(""); setInvalid(false); boxes[0].focus(); report("codigo");
-  await digitar(c, CODIGO_CERTO);                   // código certo
+  await digitar(c, CODIGO_CERTO);
   await c.moveTo(submit); await c.click(submit);
   await c.wait(2400);                               // loading + conta criada
   await c.hide();

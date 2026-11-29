@@ -76,7 +76,7 @@ window.DemoCursor.enabled = () => window.parent !== window && !matchMedia("(pref
 // (page: outra tela do mesmo fluxo, ex. voltar do código para o cadastro)
 window.DemoCursor.restart = (first, delay = 1800, page) => setTimeout(() => {
   window.parent.postMessage({ sekkeFlow: first }, "*");
-  location.replace((page || location.pathname) + "?estado=" + first);
+  location.replace((page || location.pathname) + "?estado=" + first + (window.SekkeTema ? "&tema=" + SekkeTema.get() : ""));
 }, delay);
 // espera a tela estar visível (no menu, os fluxos escondidos têm tamanho zero)
 window.DemoCursor.whenVisible = () => new Promise((res) => {

@@ -220,6 +220,13 @@
   .tags { display: flex; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
   .eff-head .credit { margin-top: 12px; font-size: 12.5px; color: var(--ink-sub); }
   .credit a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+  /* botão de tema das telas (lua/sol), canto superior direito */
+  .tema-dash {
+    position: fixed; top: 16px; right: 20px; z-index: 30; width: 36px; height: 36px; border-radius: 10px;
+    display: grid; place-items: center; background: rgba(255,255,255,.06); color: var(--ink-3); transition: background .2s, color .2s;
+  }
+  .tema-dash:hover { background: rgba(255,255,255,.12); color: var(--ink); }
+  .tema-dash:focus-visible { outline: 2px solid #be93e4; outline-offset: 2px; }
   /* seletor Escuro / Claro dos efeitos com duas versões */
   .theme-seg { display: inline-flex; gap: 2px; margin-top: 16px; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.06); }
   .theme-seg button { height: 30px; padding: 0 14px; border-radius: 7px; font-size: 13px; color: var(--ink-3); transition: background .2s, color .2s; }
@@ -1063,6 +1070,29 @@ INTRO.forEach(([id]) => introIO.observe(document.getElementById(id)));
 
 // Telas dos fluxos: abrem só pelo menu, cada uma no lugar da página normal
 const FLOW_IDS = FLOWS.map(([id]) => id);
+/* Tema das telas (claro/escuro), igual aos modos Light/Night do Figma.
+   O botão de lua/sol fica no canto superior direito e vale para todas as telas dos fluxos. */
+let temaTelas = (() => { try { return localStorage.getItem("sekke-tema") || "dark"; } catch (e) { return "dark"; } })();
+const comTema = url => url + (url.includes("?") ? "&" : "?") + "tema=" + temaTelas;
+const temaBtn = document.createElement("button");
+temaBtn.type = "button"; temaBtn.className = "tema-dash";
+const ICON_LUA = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+const ICON_SOL = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+function pintarTemaBtn() {
+  temaBtn.innerHTML = temaTelas === "light" ? ICON_SOL : ICON_LUA; // escuro: lua · claro: sol
+  temaBtn.setAttribute("aria-label", temaTelas === "light" ? "Telas no modo claro. Mudar para o escuro" : "Telas no modo escuro. Mudar para o claro");
+  temaBtn.title = temaTelas === "light" ? "Modo claro" : "Modo escuro";
+}
+temaBtn.onclick = () => {
+  temaTelas = temaTelas === "light" ? "dark" : "light";
+  try { localStorage.setItem("sekke-tema", temaTelas); } catch (e) {}
+  pintarTemaBtn();
+  document.querySelectorAll(".flow-stage iframe").forEach(f => f.contentWindow && f.contentWindow.postMessage({ sekkeTheme: temaTelas }, "*"));
+};
+pintarTemaBtn();
+document.body.appendChild(temaBtn);
+document.querySelectorAll(".flow-stage iframe").forEach(f => { f.src = comTema(f.getAttribute("src")); });
+
 function showView(id) {
   FLOW_IDS.forEach(v => { document.getElementById(v).hidden = v !== id; });
   document.body.classList.toggle("on-login", !!id);
@@ -1078,7 +1108,7 @@ function showView(id) {
       // ao abrir o fluxo, a animação recomeça da etapa 01
       const steps = [...flow.querySelectorAll(".flow-step")];
       steps.forEach((x, i) => { x.classList.toggle("on", i === 0); x.setAttribute("aria-pressed", i === 0); });
-      if (steps[0]) f.src = flow.dataset.page + "?estado=" + steps[0].dataset.estado;
+      if (steps[0]) f.src = comTema(flow.dataset.page + "?estado=" + steps[0].dataset.estado);
     });
   }
 }
@@ -1568,7 +1598,7 @@ document.querySelectorAll(".flow").forEach(flow => {
   new ResizeObserver(fit).observe(stage); fit();
   flow.querySelectorAll(".flow-step").forEach(b => b.addEventListener("click", () => {
     flow.querySelectorAll(".flow-step").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
-    frame.src = (b.dataset.page || page) + "?estado=" + b.dataset.estado;
+    frame.src = comTema((b.dataset.page || page) + "?estado=" + b.dataset.estado);
   }));
 });
 // a tela avisa em que etapa está (ex.: clicou em "Enviar link") e o destaque acompanha, sem recarregar

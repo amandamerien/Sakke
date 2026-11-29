@@ -526,8 +526,8 @@ export function mountTexturaAscii(el, options = {}) {
  * @param {string}  options.src        URL do SVG (padrão "assets/sekke-textura-signup.svg")
  * @param {string}  options.svg        Conteúdo do SVG em texto (usa no lugar de src)
  * @param {string}  options.fit        "contain" (SVG inteiro), "cover" (preenche cortando) ou "fill" (estica para a caixa) (padrão "contain")
- * @param {string}  options.color      Cor dos pontos (padrão: a cor do próprio SVG)
- * @param {string}  options.background Cor do fundo; "transparent" para sobrepor a uma imagem (padrão "#FAF9FB")
+ * @param {string}  options.color      Cor dos pontos (padrão "#6B3A8F"; "" usa a cor do próprio SVG)
+ * @param {string}  options.background Cor do fundo; "transparent" para sobrepor a uma imagem (padrão "#121113")
  * @param {number}  options.speed      Velocidade da animação (padrão 1)
  * @param {string}  options.accent     Cor de destaque (padrão Lilac "#BE93E4")
  * @param {number}  options.accentRate Fração de pontos em destaque (padrão 0.012)
@@ -535,7 +535,7 @@ export function mountTexturaAscii(el, options = {}) {
  */
 export function mountTexturaSignup(el, options = {}) {
   const o = {
-    src: "assets/sekke-textura-signup.svg", svg: "", fit: "contain", color: "", background: "#FAF9FB",
+    src: "assets/sekke-textura-signup.svg", svg: "", fit: "contain", color: "#6B3A8F", background: "#121113",
     speed: 1, accent: "#BE93E4", accentRate: 0.012, ...options,
   };
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -692,8 +692,8 @@ const EFFECTS = [
     tags: ["Canvas", "Retícula", "SVG", "Fundo"],
     hint: "Animação contínua",
     colorControls: [
-      { key: "color", label: "Pontos", value: "#121113" },
-      { key: "background", label: "Fundo", value: "#FAF9FB" },
+      { key: "color", label: "Pontos", value: "#6B3A8F" },
+      { key: "background", label: "Fundo", value: "#121113" },
     ],
     demoOptions: { src: "assets/sekke-textura-signup.svg" },
     previewOptions: { svg: document.getElementById("svg-textura-signup").textContent },

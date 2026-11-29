@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sekke design — Cadastro</title>
+<link rel="icon" type="image/svg+xml" href="assets/sekke-brand-mark-reverse.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet" />
+<!--
+  Fluxo "Acesso → Cadastro" do Figma (Sakke). Formulário centralizado sobre o fundo,
+  sem foto. Estados: ?estado=cadastro (vazio) e ?estado=preenchido (nome e e-mail
+  preenchidos, foco no celular). PP Neue Montreal é usada quando estiver instalada;
+  senão, Geist.
+-->
+<style>
+  :root {
+    --canvas: #121113;
+    --elevado: #151416;
+    --desabilitado: #211f26;
+    --border-sutil: #29272a;
+    --texto-primario: #faf9fb;
+    --texto-secundario: #a5a1aa;
+    --texto-placeholder: #84828e;
+    --texto-desabilitado: #57525b;
+    --texto-erro: #ff8f8b;
+    --lilac: #be93e4;
+    --sans: "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--canvas); color: var(--texto-primario);
+    font: 400 16px/1.4 var(--sans); -webkit-font-smoothing: antialiased;
+  }
+
+  /* a tela ocupa exatamente a janela do usuário; tudo se ajusta ao espaço disponível */
+  .page { display: flex; height: 100vh; height: 100dvh; padding: 32px; }
+
+  /* ---------- Formulário ---------- */
+  .content { flex: 1; min-width: 0; display: flex; padding: 0 0 0 24px; overflow-y: auto; }
+  /* o card acompanha a altura da foto; o conteúdo fica centralizado dentro dele */
+  .content { align-items: flex-start; }
+  .content > .card { min-height: 100%; justify-content: center; align-items: center; }
+  .card > * { width: 100%; max-width: 520px; }
+  .card {
+    position: relative; width: 100%; padding: clamp(28px, 4.7vh, 48px) clamp(24px, 2.8vw, 40px); border-radius: 24px; background: var(--elevado);
+    display: flex; flex-direction: column; gap: clamp(20px, 3.9vh, 40px);
+    box-shadow: inset 0 0.25px 0.25px rgba(255,255,255,.06), inset 0 0.75px 0.75px rgba(255,255,255,.04), inset 0 1.5px 1.5px rgba(255,255,255,.03);
+  }
+  .logo { display: flex; align-items: center; gap: 12.567px; }
+  .logo img { display: block; }
+  .card-head { display: flex; flex-direction: column; gap: 4px; }
+  .card-head h2 { font-weight: 500; font-size: 32px; line-height: 1.15; letter-spacing: -0.32px; }
+  .card-head p { font-size: 14px; line-height: 1.5; color: var(--texto-placeholder); }
+
+  form { display: flex; flex-direction: column; gap: 24px; }
+  .fields { display: flex; flex-direction: column; gap: clamp(10px, 1.76vh, 18px); }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 16px; line-height: 1.4; display: flex; gap: 4px; }
+  .field label .req { color: var(--texto-erro); }
+  .input {
+    display: flex; align-items: center; gap: 8px; padding: 0 14px; height: clamp(44px, 5.2vh, 53px);
+    background: var(--elevado); border: 1px solid var(--border-sutil); border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(13,13,13,.04); transition: border-color .15s;
+  }
+  .input:focus-within { border-color: var(--lilac); }
+  .input > img { flex-shrink: 0; display: block; }
+  /* cadeado: cinza parado, slate #6C5680 quando o campo é clicado */
+  .ico-lock { flex-shrink: 0; display: block; color: #7C7A85; transition: color .2s; }
+  .input:focus-within .ico-lock { color: #6C5680; }
+  .input input {
+    flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; padding: 0;
+    font: 400 14px/1.5 var(--sans); color: var(--texto-primario);
+  }
+  .input input::placeholder { color: var(--texto-placeholder); opacity: 1; }
+  .input input { caret-color: var(--texto-primario); }
+  /* preenchimento automático do navegador: mantém o campo escuro e o texto branco */
+  .input input:-webkit-autofill,
+  .input input:-webkit-autofill:hover,
+  .input input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--texto-primario);
+    -webkit-box-shadow: 0 0 0 1000px var(--elevado) inset;
+    box-shadow: 0 0 0 1000px var(--elevado) inset;
+    transition: background-color 9999s ease-out 0s;
+  }
+  .input input:autofill { background: var(--elevado); color: var(--texto-primario); }
+  .toggle-pass { display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 4px; opacity: .9; }
+  .toggle-pass[aria-pressed="true"] { opacity: .45; }
+  .toggle-pass:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+
+  .submit {
+    width: 100%; padding: 16px 24px; border: 0; border-radius: 6px; cursor: pointer;
+    font: 500 16px/1.4 var(--sans); background: var(--texto-primario); color: var(--canvas); transition: background .15s, color .15s;
+  }
+  .submit:disabled { background: var(--desabilitado); color: var(--texto-desabilitado); cursor: not-allowed; }
+  .submit:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+
+  .switch { text-align: center; padding: 4px 8px; font: 500 14px/1.5 var(--sans); color: var(--texto-secundario); }
+  .switch a { color: var(--texto-primario); text-decoration: none; border-radius: 4px; }
+  .switch a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .switch a:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+
+  /* ---------- Telas menores ---------- */
+  /* telas baixas: compacta o formulário para caber sem rolar */
+  @media (max-height: 820px) and (min-width: 901px) {
+    .card { padding: 24px clamp(24px, 2.8vw, 40px); gap: 18px; }
+    .logo img:first-child { width: 26px; height: 26px; }
+    .logo img:last-child { width: 74px; height: 20.5px; }
+    .card-head h2 { font-size: 26px; }
+    form { gap: 16px; }
+    .fields { gap: 8px; }
+    .field { gap: 4px; }
+    .field label { font-size: 14px; }
+    .input { height: 40px; }
+    .submit { padding: 11px 20px; }
+    .switch { padding: 0 8px; }
+  }
+  @media (max-width: 900px) {
+    .page { flex-direction: column; height: auto; min-height: 100dvh; padding: 16px; }
+    .content { padding: 16px 0 24px; overflow: visible; }
+    .card { padding: 40px 24px; }
+  }
+
+  /* ---------- Cadastro (Figma): sem foto, formulário centralizado sobre o fundo ---------- */
+  .page { display: block; height: auto; min-height: 100vh; min-height: 100dvh; padding: clamp(48px, 13.3vh, 136px) 24px 48px; }
+  .content { display: flex; justify-content: center; padding: 0; overflow: visible; }
+  .content > .card { min-height: 0; justify-content: flex-start; align-items: stretch; }
+  .card { max-width: 516px; padding: 0; background: none; box-shadow: none; border-radius: 0; gap: 40px; }
+  .card > * { max-width: none; }
+  @media (max-width: 900px) {
+    .page { padding: 48px 16px 32px; }
+    .card { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <main class="content">
+    <div class="card">
+      <div class="logo" aria-label="Sekke">
+        <img src="assets/signup/sekke-brand-mark-reverse.svg" width="32.7507" height="32.7507" alt="" />
+        <img src="assets/signup/sekke-wordmark-reverse.svg" width="93.6822" height="25.8959" alt="" />
+      </div>
+
+      <div class="card-head">
+        <h2>Crie sua conta</h2>
+        <p>Comece a construir sua operação de pagamentos.</p>
+      </div>
+
+      <form id="signup" novalidate>
+        <div class="fields">
+          <div class="field">
+            <label for="nome">Nome completo <span class="req" aria-hidden="true">*</span></label>
+            <div class="input">
+              <img src="assets/signup/user-02.svg" width="16" height="16" alt="" />
+              <input id="nome" name="nome" autocomplete="name" placeholder="Digite seu nome completo" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="email">E-mail <span class="req" aria-hidden="true">*</span></label>
+            <div class="input">
+              <img src="assets/signup/mail-01.svg" width="16" height="16" alt="" />
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="Digite seu e-mail" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="celular">Celular <span class="req" aria-hidden="true">*</span></label>
+            <div class="input">
+              <img src="assets/signup/smart-phone-01.svg" width="16" height="16" alt="" />
+              <input id="celular" name="celular" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(00) 00000-0000" maxlength="15" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="senha">Senha <span class="req" aria-hidden="true">*</span></label>
+            <div class="input">
+              <svg class="ico-lock" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.87549 11.9272C4.29523 11.9275 4.63525 12.2682 4.63525 12.688C4.63504 13.1076 4.2951 13.4475 3.87549 13.4478C3.45569 13.4478 3.11496 13.1077 3.11475 12.688C3.11475 12.2681 3.45556 11.9272 3.87549 11.9272ZM5.93799 11.9272C6.35773 11.9275 6.69775 12.2682 6.69775 12.688C6.69754 13.1076 6.3576 13.4475 5.93799 13.4478C5.51819 13.4478 5.17746 13.1077 5.17725 12.688C5.17725 12.2681 5.51806 11.9272 5.93799 11.9272ZM8.00049 11.9272C8.42023 11.9275 8.76025 12.2682 8.76025 12.688C8.76004 13.1076 8.4201 13.4475 8.00049 13.4478C7.58069 13.4478 7.23996 13.1077 7.23975 12.688C7.23975 12.2681 7.58056 11.9272 8.00049 11.9272ZM10.063 11.9272C10.4827 11.9275 10.8228 12.2682 10.8228 12.688C10.8225 13.1076 10.4826 13.4475 10.063 13.4478C9.64319 13.4478 9.30246 13.1077 9.30225 12.688C9.30225 12.2681 9.64306 11.9272 10.063 11.9272ZM12.1255 11.9272C12.5452 11.9275 12.8853 12.2682 12.8853 12.688C12.885 13.1076 12.5451 13.4475 12.1255 13.4478C11.7057 13.4478 11.365 13.1077 11.3647 12.688C11.3647 12.2681 11.7056 11.9272 12.1255 11.9272ZM3.87549 10.0522C4.29523 10.0525 4.63525 10.3932 4.63525 10.813C4.63504 11.2326 4.2951 11.5725 3.87549 11.5728C3.45569 11.5728 3.11496 11.2327 3.11475 10.813C3.11475 10.3931 3.45556 10.0522 3.87549 10.0522ZM12.1255 10.0522C12.5452 10.0525 12.8853 10.3932 12.8853 10.813C12.885 11.2326 12.5451 11.5725 12.1255 11.5728C11.7057 11.5728 11.365 11.2327 11.3647 10.813C11.3647 10.3931 11.7056 10.0522 12.1255 10.0522ZM8.00049 9.11475C8.42023 9.11496 8.76025 9.45569 8.76025 9.87549C8.76004 10.2951 8.4201 10.635 8.00049 10.6353C7.58069 10.6353 7.23996 10.2952 7.23975 9.87549C7.23975 9.45556 7.58056 9.11475 8.00049 9.11475ZM3.87549 8.17725C4.29523 8.17746 4.63525 8.51819 4.63525 8.93799C4.63504 9.3576 4.2951 9.69754 3.87549 9.69775C3.45569 9.69775 3.11496 9.35773 3.11475 8.93799C3.11475 8.51806 3.45556 8.17725 3.87549 8.17725ZM12.1255 8.17725C12.5452 8.17746 12.8853 8.51819 12.8853 8.93799C12.885 9.3576 12.5451 9.69754 12.1255 9.69775C11.7057 9.69775 11.365 9.35773 11.3647 8.93799C11.3647 8.51806 11.7056 8.17725 12.1255 8.17725ZM3.87549 6.30225C4.29523 6.30246 4.63525 6.64319 4.63525 7.06299C4.63504 7.4826 4.2951 7.82254 3.87549 7.82275C3.45569 7.82275 3.11496 7.48273 3.11475 7.06299C3.11475 6.64306 3.45556 6.30225 3.87549 6.30225ZM5.93799 6.30225C6.35773 6.30246 6.69775 6.64319 6.69775 7.06299C6.69754 7.4826 6.3576 7.82254 5.93799 7.82275C5.51819 7.82275 5.17746 7.48273 5.17725 7.06299C5.17725 6.64306 5.51806 6.30225 5.93799 6.30225ZM8.00049 6.30225C8.42023 6.30246 8.76025 6.64319 8.76025 7.06299C8.76004 7.4826 8.4201 7.82254 8.00049 7.82275C7.58069 7.82275 7.23996 7.48273 7.23975 7.06299C7.23975 6.64306 7.58056 6.30225 8.00049 6.30225ZM10.063 6.30225C10.4827 6.30246 10.8228 6.64319 10.8228 7.06299C10.8225 7.4826 10.4826 7.82254 10.063 7.82275C9.64319 7.82275 9.30246 7.48273 9.30225 7.06299C9.30225 6.64306 9.64306 6.30225 10.063 6.30225ZM12.1255 6.30225C12.5452 6.30246 12.8853 6.64319 12.8853 7.06299C12.885 7.4826 12.5451 7.82254 12.1255 7.82275C11.7057 7.82275 11.365 7.48273 11.3647 7.06299C11.3647 6.64306 11.7056 6.30225 12.1255 6.30225ZM5.75049 4.23975C6.17023 4.23996 6.51025 4.58069 6.51025 5.00049C6.51004 5.4201 6.1701 5.76004 5.75049 5.76025C5.33069 5.76025 4.98996 5.42023 4.98975 5.00049C4.98975 4.58056 5.33056 4.23975 5.75049 4.23975ZM10.2505 4.23975C10.6702 4.23996 11.0103 4.58069 11.0103 5.00049C11.01 5.4201 10.6701 5.76004 10.2505 5.76025C9.83069 5.76025 9.48996 5.42023 9.48975 5.00049C9.48975 4.58056 9.83056 4.23975 10.2505 4.23975ZM6.87549 2.55225C7.29523 2.55246 7.63525 2.89319 7.63525 3.31299C7.63504 3.7326 7.2951 4.07254 6.87549 4.07275C6.45569 4.07275 6.11496 3.73273 6.11475 3.31299C6.11475 2.89306 6.45556 2.55225 6.87549 2.55225ZM9.12549 2.55225C9.54523 2.55246 9.88525 2.89319 9.88525 3.31299C9.88504 3.7326 9.5451 4.07254 9.12549 4.07275C8.70569 4.07275 8.36496 3.73273 8.36475 3.31299C8.36475 2.89306 8.70556 2.55225 9.12549 2.55225Z" fill="currentColor"/></svg>
+              <input id="senha" name="senha" type="password" autocomplete="new-password" placeholder="Crie uma senha" required />
+              <button type="button" class="toggle-pass" aria-label="Mostrar senha" aria-pressed="false" data-for="senha">
+                <img src="assets/signup/view-off-slash.svg" width="16" height="16" alt="" />
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="senha2">Confirme sua senha <span class="req" aria-hidden="true">*</span></label>
+            <div class="input">
+              <svg class="ico-lock" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.87549 11.9272C4.29523 11.9275 4.63525 12.2682 4.63525 12.688C4.63504 13.1076 4.2951 13.4475 3.87549 13.4478C3.45569 13.4478 3.11496 13.1077 3.11475 12.688C3.11475 12.2681 3.45556 11.9272 3.87549 11.9272ZM5.93799 11.9272C6.35773 11.9275 6.69775 12.2682 6.69775 12.688C6.69754 13.1076 6.3576 13.4475 5.93799 13.4478C5.51819 13.4478 5.17746 13.1077 5.17725 12.688C5.17725 12.2681 5.51806 11.9272 5.93799 11.9272ZM8.00049 11.9272C8.42023 11.9275 8.76025 12.2682 8.76025 12.688C8.76004 13.1076 8.4201 13.4475 8.00049 13.4478C7.58069 13.4478 7.23996 13.1077 7.23975 12.688C7.23975 12.2681 7.58056 11.9272 8.00049 11.9272ZM10.063 11.9272C10.4827 11.9275 10.8228 12.2682 10.8228 12.688C10.8225 13.1076 10.4826 13.4475 10.063 13.4478C9.64319 13.4478 9.30246 13.1077 9.30225 12.688C9.30225 12.2681 9.64306 11.9272 10.063 11.9272ZM12.1255 11.9272C12.5452 11.9275 12.8853 12.2682 12.8853 12.688C12.885 13.1076 12.5451 13.4475 12.1255 13.4478C11.7057 13.4478 11.365 13.1077 11.3647 12.688C11.3647 12.2681 11.7056 11.9272 12.1255 11.9272ZM3.87549 10.0522C4.29523 10.0525 4.63525 10.3932 4.63525 10.813C4.63504 11.2326 4.2951 11.5725 3.87549 11.5728C3.45569 11.5728 3.11496 11.2327 3.11475 10.813C3.11475 10.3931 3.45556 10.0522 3.87549 10.0522ZM12.1255 10.0522C12.5452 10.0525 12.8853 10.3932 12.8853 10.813C12.885 11.2326 12.5451 11.5725 12.1255 11.5728C11.7057 11.5728 11.365 11.2327 11.3647 10.813C11.3647 10.3931 11.7056 10.0522 12.1255 10.0522ZM8.00049 9.11475C8.42023 9.11496 8.76025 9.45569 8.76025 9.87549C8.76004 10.2951 8.4201 10.635 8.00049 10.6353C7.58069 10.6353 7.23996 10.2952 7.23975 9.87549C7.23975 9.45556 7.58056 9.11475 8.00049 9.11475ZM3.87549 8.17725C4.29523 8.17746 4.63525 8.51819 4.63525 8.93799C4.63504 9.3576 4.2951 9.69754 3.87549 9.69775C3.45569 9.69775 3.11496 9.35773 3.11475 8.93799C3.11475 8.51806 3.45556 8.17725 3.87549 8.17725ZM12.1255 8.17725C12.5452 8.17746 12.8853 8.51819 12.8853 8.93799C12.885 9.3576 12.5451 9.69754 12.1255 9.69775C11.7057 9.69775 11.365 9.35773 11.3647 8.93799C11.3647 8.51806 11.7056 8.17725 12.1255 8.17725ZM3.87549 6.30225C4.29523 6.30246 4.63525 6.64319 4.63525 7.06299C4.63504 7.4826 4.2951 7.82254 3.87549 7.82275C3.45569 7.82275 3.11496 7.48273 3.11475 7.06299C3.11475 6.64306 3.45556 6.30225 3.87549 6.30225ZM5.93799 6.30225C6.35773 6.30246 6.69775 6.64319 6.69775 7.06299C6.69754 7.4826 6.3576 7.82254 5.93799 7.82275C5.51819 7.82275 5.17746 7.48273 5.17725 7.06299C5.17725 6.64306 5.51806 6.30225 5.93799 6.30225ZM8.00049 6.30225C8.42023 6.30246 8.76025 6.64319 8.76025 7.06299C8.76004 7.4826 8.4201 7.82254 8.00049 7.82275C7.58069 7.82275 7.23996 7.48273 7.23975 7.06299C7.23975 6.64306 7.58056 6.30225 8.00049 6.30225ZM10.063 6.30225C10.4827 6.30246 10.8228 6.64319 10.8228 7.06299C10.8225 7.4826 10.4826 7.82254 10.063 7.82275C9.64319 7.82275 9.30246 7.48273 9.30225 7.06299C9.30225 6.64306 9.64306 6.30225 10.063 6.30225ZM12.1255 6.30225C12.5452 6.30246 12.8853 6.64319 12.8853 7.06299C12.885 7.4826 12.5451 7.82254 12.1255 7.82275C11.7057 7.82275 11.365 7.48273 11.3647 7.06299C11.3647 6.64306 11.7056 6.30225 12.1255 6.30225ZM5.75049 4.23975C6.17023 4.23996 6.51025 4.58069 6.51025 5.00049C6.51004 5.4201 6.1701 5.76004 5.75049 5.76025C5.33069 5.76025 4.98996 5.42023 4.98975 5.00049C4.98975 4.58056 5.33056 4.23975 5.75049 4.23975ZM10.2505 4.23975C10.6702 4.23996 11.0103 4.58069 11.0103 5.00049C11.01 5.4201 10.6701 5.76004 10.2505 5.76025C9.83069 5.76025 9.48996 5.42023 9.48975 5.00049C9.48975 4.58056 9.83056 4.23975 10.2505 4.23975ZM6.87549 2.55225C7.29523 2.55246 7.63525 2.89319 7.63525 3.31299C7.63504 3.7326 7.2951 4.07254 6.87549 4.07275C6.45569 4.07275 6.11496 3.73273 6.11475 3.31299C6.11475 2.89306 6.45556 2.55225 6.87549 2.55225ZM9.12549 2.55225C9.54523 2.55246 9.88525 2.89319 9.88525 3.31299C9.88504 3.7326 9.5451 4.07254 9.12549 4.07275C8.70569 4.07275 8.36496 3.73273 8.36475 3.31299C8.36475 2.89306 8.70556 2.55225 9.12549 2.55225Z" fill="currentColor"/></svg>
+              <input id="senha2" name="senha2" type="password" autocomplete="new-password" placeholder="Repita a senha" required />
+              <button type="button" class="toggle-pass" aria-label="Mostrar senha" aria-pressed="false" data-for="senha2">
+                <img src="assets/signup/view-off-slash.svg" width="16" height="16" alt="" />
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="submit" type="submit" disabled>Criar conta</button>
+      </form>
+
+      <p class="switch">Já tem uma conta? <a href="#">Entrar</a></p>
+    </div>
+  </main>
+</div>
+
+<script>
+/* Formulário de exemplo: libera o botão quando tudo estiver preenchido */
+const form = document.getElementById("signup");
+const submit = form.querySelector(".submit");
+const cel = document.getElementById("celular");
+cel.addEventListener("input", () => {
+  const d = cel.value.replace(/\D/g, "").slice(0, 11);
+  cel.value = d.length > 6 ? "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7)
+    : d.length > 2 ? "(" + d.slice(0, 2) + ") " + d.slice(2) : d.length ? "(" + d : "";
+});
+form.addEventListener("input", () => {
+  const ok = [...form.querySelectorAll("input")].every((i) => i.value.trim())
+    && form.email.validity.valid && form.senha.value === form.senha2.value;
+  submit.disabled = !ok;
+});
+function showPassword(b, show) {
+  const input = document.getElementById(b.dataset.for);
+  input.type = show ? "text" : "password";
+  b.setAttribute("aria-pressed", show);
+  b.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+}
+form.querySelectorAll(".toggle-pass").forEach((b) => b.addEventListener("click", () => {
+  showPassword(b, document.getElementById(b.dataset.for).type === "password"); report();
+}));
+
+/* Fluxo "Acesso → Cadastro": etapas usadas no menu (?estado=cadastro, preenchido) */
+function report() {
+  if (window.parent === window) return;
+  const estado = form.nome.value.trim() && form.email.value.trim() ? "preenchido" : "cadastro";
+  window.parent.postMessage({ sekkeFlow: estado }, "*");
+}
+form.addEventListener("input", report);
+form.addEventListener("submit", (e) => e.preventDefault());
+
+if (new URLSearchParams(location.search).get("estado") === "preenchido") {
+  form.nome.value = "Mariana Costa";
+  form.email.value = "mariana.costa@email.com";
+  cel.focus();
+}
+</script>
+</body>
+</html>

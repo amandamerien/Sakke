@@ -87,7 +87,6 @@
   }
   .input input:autofill { background: var(--elevado); color: var(--texto-primario); }
   .toggle-pass { display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 4px; opacity: .9; }
-  .toggle-pass[aria-pressed="true"] { opacity: .45; }
   .toggle-pass:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
 
   .submit {
@@ -222,6 +221,8 @@ function showPassword(b, show) {
   input.type = show ? "text" : "password";
   b.setAttribute("aria-pressed", show);
   b.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+  // senha visível: ícone "view" (olho aberto); oculta: "view-off-slash"
+  b.querySelector("img").src = show ? "assets/login/view.svg" : "assets/signup/view-off-slash.svg";
 }
 form.querySelectorAll(".toggle-pass").forEach((b) => b.addEventListener("click", () => {
   showPassword(b, document.getElementById(b.dataset.for).type === "password"); report();

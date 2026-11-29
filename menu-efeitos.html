@@ -158,7 +158,7 @@
 
 
   /* ---------- Fluxo de login ---------- */
-  .flow { grid-column: 1 / -1; margin-top: 48px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .flow { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 24px; }
   .flow-steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
   .flow-step {
     display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 10px;
@@ -169,12 +169,19 @@
   .flow-num { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-sub); }
   .flow-arrow { color: var(--ink-sub); font-size: 13px; }
   .flow-stage {
-    position: relative; width: min(100%, 1100px); aspect-ratio: 1440 / 1024; border-radius: 14px; overflow: hidden;
+    position: relative; width: min(100%, 1100px, calc((100vh - 270px) * 1440 / 1024)); aspect-ratio: 1440 / 1024; border-radius: 14px; overflow: hidden;
     border: 1px solid var(--line-g); background: #121113;
   }
-  .flow-stage iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 1024px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .flow-stage iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 1024px; border: 0; transform-origin: 0 0; }
   .flow-open { font-size: 14px; color: var(--ink-2); }
   .flow-open:hover { color: var(--ink); }
+  /* Login: tela própria (sem rolagem até ela), centralizada */
+  .view-login { min-height: 100vh; padding: 32px 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+  .view-login[hidden] { display: none; }
+  .view-head { text-align: center; max-width: 560px; }
+  .view-head h1 { font: 500 28px/1.15 "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; }
+  .view-head p { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+  body.on-login .intro, body.on-login .crumb, body.on-login section.effect, body.on-login section.tool { display: none; }
   .pager { display: grid; grid-template-columns: 1fr 1fr; }
   .pager-tile { min-height: 136px; padding: 28px 40px; background: #1f1f1f; }
   .pager-next {
@@ -416,15 +423,6 @@
         </div>
       </div>
 
-      <div class="g-grid g-row" id="login-flow">
-        <h2 class="g-label">Login</h2>
-        <div class="g-body"><p>Fluxo de acesso à plataforma, do formulário vazio até o carregamento. Escolha uma etapa para ver a tela; a tela aberta é interativa.</p></div>
-        <div class="flow">
-          <div class="flow-steps" role="group" aria-label="Etapas do login"><button type="button" class="flow-step on" data-estado="login" aria-pressed="true"><span class="flow-num">01</span>Login</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="email" aria-pressed="false"><span class="flow-num">02</span>E-mail</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="email-senha" aria-pressed="false"><span class="flow-num">03</span>E-mail &amp; Senha</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="ver-senha" aria-pressed="false"><span class="flow-num">04</span>Visualizar senha</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="loading" aria-pressed="false"><span class="flow-num">05</span>Loading</button></div>
-          <div class="flow-stage"><iframe title="Tela de login" src="exemplo-login.html?estado=login&amp;demo=1" loading="lazy" tabindex="-1"></iframe></div>
-          <a class="flow-open" href="exemplo-login.html" target="_blank" rel="noopener">Abrir tela de login ↗</a>
-        </div>
-      </div>
     </div>
 
     <div class="pager" role="navigation" aria-label="Próxima seção">
@@ -433,6 +431,19 @@
     </div>
   </div>
 
+
+  <!-- ===== Login: tela própria, aberta só pelo menu ===== -->
+  <section class="view-login" id="login" hidden>
+    <div class="view-head">
+      <h1>Login</h1>
+      <p>Fluxo de acesso à plataforma, do formulário vazio até o carregamento. Escolha uma etapa ou use a tela direto: dá para digitar, mostrar a senha e enviar.</p>
+    </div>
+    <div class="flow">
+          <div class="flow-steps" role="group" aria-label="Etapas do login"><button type="button" class="flow-step on" data-estado="login" aria-pressed="true"><span class="flow-num">01</span>Login</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="email" aria-pressed="false"><span class="flow-num">02</span>E-mail</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="email-senha" aria-pressed="false"><span class="flow-num">03</span>E-mail &amp; Senha</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="ver-senha" aria-pressed="false"><span class="flow-num">04</span>Visualizar senha</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="loading" aria-pressed="false"><span class="flow-num">05</span>Loading</button></div>
+          <div class="flow-stage"><iframe title="Tela de login (interativa)" src="exemplo-login.html?estado=login"></iframe></div>
+          <a class="flow-open" href="exemplo-login.html" target="_blank" rel="noopener">Abrir tela de login ↗</a>
+        </div>
+  </section>
   <div class="crumb">Efeitos / <b id="crumb-name"></b></div>
 </main>
 
@@ -1022,7 +1033,7 @@ const NAV_ICON = {
 };
 const navIcon = k => '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICON[k] + "</svg>";
 // Menu lateral: Introdução (conteúdo do Brand Guide)
-const INTRO = [["overview", "Sobre o projeto", "info"], ["who-we-are", "Quem somos", "people"], ["what-we-stand-for", "Nossos princípios", "list"], ["login-flow", "Login", "lock"]];
+const INTRO = [["overview", "Sobre o projeto", "info"], ["who-we-are", "Quem somos", "people"], ["what-we-stand-for", "Nossos princípios", "list"], ["login", "Login", "lock"]];
 const introGroup = document.createElement("div");
 introGroup.className = "group open";
 introGroup.innerHTML = '<div class="sub"><div>' +
@@ -1033,7 +1044,26 @@ const introIO = new IntersectionObserver(es => es.forEach(x => {
   if (!x.isIntersecting) return;
   introLinks.forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#" + x.target.id));
 }), { rootMargin: "-12% 0px -83% 0px" });
-INTRO.forEach(([id]) => introIO.observe(document.getElementById(id)));
+INTRO.filter(([id]) => id !== "login").forEach(([id]) => introIO.observe(document.getElementById(id)));
+
+// Telas: "Login" abre uma tela própria; os outros itens voltam para a página normal
+const loginView = document.getElementById("login");
+function showLogin(on) {
+  loginView.hidden = !on;
+  document.body.classList.toggle("on-login", on);
+  if (on) {
+    window.scrollTo(0, 0);
+    introLinks.forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#login"));
+  }
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href^='#']");
+  if (!a || !a.closest(".sidebar, .pager")) return;
+  const isLogin = a.getAttribute("href") === "#login";
+  if (isLogin) { e.preventDefault(); history.replaceState(null, "", "#login"); showLogin(true); }
+  else if (document.body.classList.contains("on-login")) showLogin(false);
+});
+if (location.hash === "#login") showLogin(true);
 document.querySelector(".pager").addEventListener("pointerenter", () => {}, { once: true });
 
 // Menu lateral: Efeitos
@@ -1508,7 +1538,7 @@ links.forEach(a => a.addEventListener("click", () => mobile() && document.body.c
   new ResizeObserver(fit).observe(stage); fit();
   document.querySelectorAll(".flow-step").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(".flow-step").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
-    frame.src = "exemplo-login.html?estado=" + b.dataset.estado + "&demo=1";
+    frame.src = "exemplo-login.html?estado=" + b.dataset.estado;
   }));
 })();
 

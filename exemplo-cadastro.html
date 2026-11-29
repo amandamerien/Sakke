@@ -91,8 +91,9 @@
 
   .submit {
     width: 100%; padding: 16px 24px; border: 0; border-radius: 6px; cursor: pointer;
-    font: 500 16px/1.4 var(--sans); background: var(--texto-primario); color: var(--canvas); transition: background .15s, color .15s;
+    font: 500 16px/1.4 var(--sans); background: #583073; color: var(--texto-primario); transition: background .15s, color .15s;
   }
+  .submit:hover:not(:disabled) { background: #6b3a8f; }
   .submit:disabled { background: var(--desabilitado); color: var(--texto-desabilitado); cursor: not-allowed; }
   .submit:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
 
@@ -134,6 +135,10 @@
   }
   .field-error { font-size: 14px; line-height: 1.5; color: var(--texto-erro); }
   .field.has-error .input, .field.has-error .input:focus-within { border-color: var(--texto-erro); }
+  /* cursor da animação de exemplo (etapa Cadastro no menu) */
+  .fake-cursor { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; opacity: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
+  .fake-cursor svg { display: block; position: relative; z-index: 1; }
+  .fake-click { position: absolute; left: -14px; top: -14px; width: 32px; height: 32px; border-radius: 50%; background: rgba(190,147,228,.55); opacity: 0; }
 </style>
 </head>
 <body>
@@ -254,7 +259,7 @@ form.addEventListener("submit", (e) => {
 let autofilling = false;
 const reportReal = report;
 report = () => { if (!autofilling) reportReal(); };
-function fillAll() {
+function fillAll(now) {
   const DADOS = [
     [form.nome, "Mariana Costa"],
     [form.email, "mariana.costa@email.com"],
@@ -277,7 +282,7 @@ function fillAll() {
   autofilling = true;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   (async () => {
-    await wait(400);
+    await wait(now ? 150 : 400);
     for (const [input, v] of DADOS) {
       if (stop) break;
       input.focus();
@@ -287,7 +292,34 @@ function fillAll() {
     finish();
   })();
 }
-if (new URLSearchParams(location.search).get("estado") === "preenchido") fillAll();
+/* Etapa "Cadastro" dentro do menu: um cursor vai até o nome, clica, e o fluxo
+   passa para "Cadastro preenchido", onde começa a digitação. Abrindo a tela
+   sozinha ("Testar como usuário"), nada é animado: quem testa preenche. */
+function cursorIntro() {
+  const cur = document.createElement("div");
+  cur.className = "fake-cursor"; cur.setAttribute("aria-hidden", "true");
+  cur.innerHTML = '<svg width="22" height="26" viewBox="0 0 22 26"><path d="M2 2v19.5l5.2-5 3.4 7.6 3.6-1.6-3.3-7.4H18L2 2Z" fill="#fff" stroke="#121113" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="fake-click"></span>';
+  document.body.appendChild(cur);
+  const r = form.nome.getBoundingClientRect();
+  const from = [innerWidth * 0.78, innerHeight * 0.9], to = [r.left + 64, r.top + r.height / 2];
+  const T = (p, s = 1) => `translate(${p[0]}px, ${p[1]}px) scale(${s})`;
+  cur.style.transform = T(from);
+  const move = cur.animate([{ transform: T(from), opacity: 0 }, { transform: T(from), opacity: 1, offset: .15 }, { transform: T(to) }],
+    { duration: 1500, delay: 500, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" });
+  move.finished.then(() => {
+    cur.animate([{ transform: T(to) }, { transform: T(to, .82) }, { transform: T(to) }], { duration: 220, fill: "forwards" });
+    cur.querySelector(".fake-click").animate([{ transform: "scale(.2)", opacity: .7 }, { transform: "scale(1.6)", opacity: 0 }], { duration: 500, easing: "ease-out" });
+    setTimeout(() => {
+      form.nome.focus();
+      if (window.parent !== window) window.parent.postMessage({ sekkeFlow: "preenchido" }, "*");
+      fillAll(true);
+      cur.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 500, fill: "forwards" }).finished.then(() => cur.remove());
+    }, 220);
+  });
+}
+const estadoInicial = new URLSearchParams(location.search).get("estado");
+if (estadoInicial === "preenchido") fillAll();
+else if (estadoInicial === "cadastro" && window.parent !== window && !matchMedia("(prefers-reduced-motion: reduce)").matches) cursorIntro();
 </script>
 </body>
 </html>

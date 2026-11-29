@@ -995,9 +995,8 @@ const navIcon = k => '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" strok
 const INTRO = [["overview", "Sobre o projeto", "info"], ["who-we-are", "Quem somos", "people"], ["what-we-stand-for", "Nossos princípios", "list"]];
 const introGroup = document.createElement("div");
 introGroup.className = "group open";
-introGroup.innerHTML = '<button class="group-link">Introdução' + chev + '</button><div class="sub"><div>' +
+introGroup.innerHTML = '<div class="sub"><div>' +
   INTRO.map(([id, name, ic]) => '<a href="#' + id + '" data-name="' + name + '">' + navIcon(ic) + name + "</a>").join("") + "</div></div>";
-introGroup.querySelector(".group-link").onclick = () => introGroup.classList.toggle("open");
 nav.appendChild(introGroup);
 const introLinks = [...introGroup.querySelectorAll("a")];
 const introIO = new IntersectionObserver(es => es.forEach(x => {

@@ -88,6 +88,21 @@
   .sub a[hidden] { display: none; }
 
   .side-foot { padding: 0 16px 16px; }
+  .more { margin-top: 10px; }
+  .more-toggle {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; height: 36px; padding: 0 4px;
+    font-size: 14px; letter-spacing: -0.015em; color: var(--ink-3); transition: color .25s;
+  }
+  .more-toggle:hover, .more.open .more-toggle { color: var(--ink); }
+  .more.open .more-toggle { font-weight: 600; }
+  .more.open .more-toggle .chev { transform: rotate(90deg); }
+  .more-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.2,.7,.2,1); }
+  .more.open .more-body { grid-template-rows: 1fr; }
+  .more-body > div { overflow: hidden; }
+  .more.open .more-body > div { max-height: 46vh; overflow-y: auto; }
+  .more-inner { padding-left: 8px; }
+  .more .examples { margin-top: 0; }
+  .more .examples-label { font-size: 14px; font-weight: 400; color: var(--ink-3); height: 36px; }
   .examples { margin-top: 14px; padding: 0 4px; }
   .examples-label { font-size: 14px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); height: 32px; display: flex; align-items: center; }
   .examples a { display: block; padding: 5px 0 5px 12px; font-size: 13px; color: var(--ink-sub); transition: color .3s; }
@@ -110,6 +125,76 @@
     background: linear-gradient(var(--bg-main) 60%, transparent);
   }
   .crumb b { color: var(--ink); font-weight: 500; }
+
+
+  /* ---------- Introdução (Sekke Brand Guide) ---------- */
+  .intro { container-type: inline-size; --ink-2g: #b4b4b4; --ink-3g: #959595; --line-g: #2b2b2b; }
+  .cover {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 40px; min-height: min(100vh, 900px); background: #111; color: #fff;
+  }
+  .cover-img { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); object-fit: cover; }
+  .cover-shade { position: absolute; inset: -1px; background: linear-gradient(to bottom, rgba(0,0,0,.38), rgba(0,0,0,.08) 32%, rgba(0,0,0,.12) 55%, rgba(0,0,0,.58)); }
+  .cover-top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; font-size: 13px; letter-spacing: -0.01em; }
+  .cover-logo { display: flex; align-items: center; gap: 9px; height: 24px; }
+  .cover-logo img { display: block; height: 100%; width: auto; }
+  .cover-logo img:first-child { height: 24px; }
+  .cover-logo img:last-child { height: 19px; }
+  .cover-date { padding-top: 6px; opacity: .8; }
+  .cover-title {
+    position: relative; font-family: "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif;
+    font-weight: 500; font-size: clamp(52px, 14cqw, 190px); line-height: .9; letter-spacing: -0.055em; margin-top: 40px;
+  }
+
+  .g-section { padding: 0 40px 150px; }
+  .g-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .g-label, .g-body, .g-wide { grid-column: 1 / span 12; min-width: 0; }
+  .g-first { padding: 76px 0; }
+  .g-row { padding: 76px 0; border-top: 1px solid var(--line-g); scroll-margin-top: 0; }
+  .g-kicker { font-size: 13px; line-height: 1.5; letter-spacing: -0.01em; color: var(--ink-2g); }
+  .g-lead {
+    margin-top: 20px; max-width: 30em; font: 500 30px/1.28 "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.025em; color: #fff;
+  }
+  .g-label { font: 500 24px/1.2 "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; color: #fff; }
+  .g-body > p { max-width: 36em; font: 500 17px/1.42 "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; color: var(--ink-2g); }
+  .g-points { list-style: none; margin-top: 40px; }
+  .g-points li { display: grid; grid-template-columns: 36px 1fr; border-top: 1px solid var(--line-g); padding: 20px 0; }
+  .g-num { padding-top: 5px; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; color: var(--ink-3g); }
+  .g-points h3 { font: 500 21px/1.25 "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; color: #fff; }
+  .g-points p { margin-top: 6px; max-width: 34em; font: 400 15px/1.42 "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; color: var(--ink-2g); }
+  .g-links { margin-top: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .g-link { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 3px; font-size: 16px; line-height: 1.25; letter-spacing: -0.015em; color: #fff; }
+  .g-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; }
+  .pager-tile { min-height: 136px; padding: 28px 40px; background: #1f1f1f; }
+  .pager-next {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 24px; background: #292929;
+    font-size: 22px; line-height: 1.2; letter-spacing: -0.03em; color: #fff; transition: filter .3s;
+  }
+  .pager-next:hover { filter: brightness(1.15); }
+  .pager-next svg { transition: transform .3s; }
+  .pager-next:hover svg { transform: translateX(4px); }
+
+  @container (min-width: 768px) {
+    .g-label { grid-column: 1 / span 6; }
+    .g-body { grid-column: 7 / span 6; }
+    .g-wide { grid-column: 1 / span 9; }
+  }
+  @container (max-width: 767px) {
+    .cover { padding: 24px; }
+    .g-section { padding: 0 20px 96px; }
+    .g-grid { column-gap: 16px; }
+    .g-first, .g-row { padding: 48px 0; }
+    .g-body { margin-top: 12px; }
+    .g-lead { font-size: 24px; margin-top: 16px; }
+    .g-label { font-size: 20px; }
+    .g-body > p { font-size: 16px; }
+    .g-points h3 { font-size: 19px; }
+    .pager-tile { min-height: 116px; padding: 24px; }
+    .pager-next { font-size: 19px; }
+  }
 
   section.effect { padding: 48px 40px 80px; border-top: 1px solid var(--line); scroll-margin-top: 40px; max-width: 1100px; }
   section.effect:first-of-type { border-top: 0; padding-top: 16px; }
@@ -260,7 +345,7 @@
       <img class="brand-mark" src="assets/sekke-brand-mark-reverse.svg" alt="Sekke" />
       <span>
         <div class="brand-name">Sekke</div>
-        <div class="brand-sub">Efeitos</div>
+        <div class="brand-sub">Design</div>
       </span>
     </a>
     <button class="icon-btn" id="hide" aria-label="Esconder menu">
@@ -289,6 +374,69 @@
 </button>
 
 <main id="main">
+  <!-- ===== Introdução (conteúdo do Sekke Brand Guide) ===== -->
+  <div class="intro">
+    <section class="cover" id="visao-geral-capa">
+      <img class="cover-img" src="assets/intro/capa.webp" alt="" decoding="async" />
+      <div class="cover-shade"></div>
+      <div class="cover-top">
+        <span class="cover-logo" role="img" aria-label="Sekke">
+          <img src="assets/signup/sekke-brand-mark-reverse.svg" width="32.7507" height="32.7507" alt="" />
+          <img src="assets/signup/sekke-wordmark-reverse.svg" width="93.6822" height="25.8959" alt="" />
+        </span>
+        <span class="cover-date">Updated November 20, 2026</span>
+      </div>
+      <h1 class="cover-title">Brand Guide</h1>
+    </section>
+
+    <div class="g-section">
+      <div class="g-grid g-first" id="overview">
+        <div class="g-wide">
+          <div class="g-kicker">Visão geral</div>
+          <p class="g-lead">A Sekke fornece infraestrutura para negócios lançarem e operarem seu próprio gateway de pagamentos. Este guia reúne os arquivos e critérios para aplicar a identidade em produto, documentação e comunicação.</p>
+        </div>
+      </div>
+
+      <div class="g-grid g-row" id="who-we-are">
+        <h2 class="g-label">Quem somos</h2>
+        <div class="g-body"><p>Somos a base tecnológica de negócios que querem atuar com pagamentos sob sua própria marca. A identidade expressa a relação entre a infraestrutura da Sekke e a operação de cada cliente.</p></div>
+      </div>
+
+      <div class="g-grid g-row" id="what-we-stand-for">
+        <h2 class="g-label">Nossos princípios</h2>
+        <div class="g-body">
+          <p>Três princípios orientam como a Sekke comunica e se apresenta.</p>
+          <ol class="g-points">
+            <li><span class="g-num">01</span><div><h3>Base tecnológica</h3><p>Explique o que a infraestrutura sustenta e como ela se conecta à operação do cliente.</p></div></li>
+            <li><span class="g-num">02</span><div><h3>Clareza na operação</h3><p>Organize a informação para que etapas, responsabilidades e condições sejam fáceis de encontrar.</p></div></li>
+            <li><span class="g-num">03</span><div><h3>Proximidade para avançar</h3><p>Antecipe dúvidas e indique próximos passos de forma direta.</p></div></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="g-grid g-row" id="about-this-guide">
+        <h2 class="g-label">Sobre este guia</h2>
+        <div class="g-body"><p>Use este guia para escolher os arquivos da marca e aplicar cor, tipografia, grafismos e linguagem de forma consistente. Os exemplos mostram como a identidade se adapta a diferentes formatos.</p></div>
+      </div>
+
+      <div class="g-grid g-row" id="contact">
+        <h2 class="g-label">Contato</h2>
+        <div class="g-body">
+          <p>Use os canais abaixo para falar com a Berriel Brands sobre a identidade, os arquivos de marca ou uma nova aplicação.</p>
+          <div class="g-links">
+            <a class="g-link" href="mailto:hello@berrielbrands.com">hello@berrielbrands.com <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+            <a class="g-link" href="https://berrielbrands.com" target="_blank" rel="noreferrer noopener">berrielbrands.com <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pager" role="navigation" aria-label="Próxima seção">
+      <div class="pager-tile"></div>
+      <a class="pager-tile pager-next" href="#text-scramble"><span>Efeitos</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.5 12L4.99997 12"/><path d="M13 18C13 18 19 13.5811 19 12C19 10.4188 13 6 13 6"/></svg></a>
+    </div>
+  </div>
+
   <div class="crumb">Efeitos / <b id="crumb-name"></b></div>
 </main>
 
@@ -865,7 +1013,23 @@ const nav = document.getElementById("nav");
 const crumb = document.getElementById("crumb-name");
 const chev = '<svg class="chev" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-// Menu lateral
+// Menu lateral: Introdução (conteúdo do Brand Guide)
+const INTRO = [["overview", "Visão geral"], ["who-we-are", "Quem somos"], ["what-we-stand-for", "Nossos princípios"], ["about-this-guide", "Sobre este guia"], ["contact", "Contato"]];
+const introGroup = document.createElement("div");
+introGroup.className = "group open";
+introGroup.innerHTML = '<button class="group-link">Introdução' + chev + '</button><div class="sub"><div>' +
+  INTRO.map(([id, name]) => '<a href="#' + id + '" data-name="' + name + '">' + name + "</a>").join("") + "</div></div>";
+introGroup.querySelector(".group-link").onclick = () => introGroup.classList.toggle("open");
+nav.appendChild(introGroup);
+const introLinks = [...introGroup.querySelectorAll("a")];
+const introIO = new IntersectionObserver(es => es.forEach(x => {
+  if (!x.isIntersecting) return;
+  introLinks.forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#" + x.target.id));
+}), { rootMargin: "-40% 0px -55% 0px" });
+INTRO.forEach(([id]) => introIO.observe(document.getElementById(id)));
+document.querySelector(".pager").addEventListener("pointerenter", () => {}, { once: true });
+
+// Menu lateral: Efeitos
 const group = document.createElement("div");
 group.className = "group open";
 group.innerHTML = '<button class="group-link">Efeitos' + chev + '</button><div class="sub"><div>' +
@@ -1316,7 +1480,7 @@ links.forEach(a => a.addEventListener("click", () => mobile() && document.body.c
   /* ---------- Menu: item ativo, busca e crumb ---------- */
   const crumbB = document.getElementById("crumb-name");
   const crumbGroup = crumbB.previousSibling;
-  const effLinks = () => [...nav.querySelectorAll(".group:not(:last-child) .sub a")];
+  const effLinks = () => [...document.querySelectorAll(".sidebar .group .sub a")].filter(a => a !== myLink);
   new IntersectionObserver(es => es.forEach(x => {
     if (!x.isIntersecting) return;
     const tool = x.target === sec;
@@ -1333,6 +1497,30 @@ links.forEach(a => a.addEventListener("click", () => mobile() && document.body.c
     myLink.hidden = q && !"retícula reticula dither ferramenta".includes(q);
   });
   myLink.addEventListener("click", () => matchMedia("(max-width: 800px)").matches && document.body.classList.remove("mobile-open"));
+})();
+</script>
+<script>
+/* Menu "Recursos" (fechado por enquanto): guarda Efeitos, Ferramentas e Exemplos
+   abaixo de "Copiar todos os efeitos". A barra lateral mostra só a Introdução. */
+(() => {
+  const foot = document.querySelector(".side-foot");
+  const more = document.createElement("div");
+  more.className = "more";
+  more.innerHTML = '<button class="more-toggle" aria-expanded="false">Recursos' +
+    '<svg class="chev" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '</button><div class="more-body"><div><div class="more-inner"></div></div></div>';
+  const inner = more.querySelector(".more-inner");
+  const nav = document.getElementById("nav");
+  [...nav.querySelectorAll(":scope > .group")].slice(1).forEach(g => inner.appendChild(g)); // tudo menos Introdução
+  const ex = foot.querySelector(".examples");
+  if (ex) inner.appendChild(ex);
+  foot.appendChild(more);
+  const toggle = more.querySelector(".more-toggle");
+  const setOpen = open => { more.classList.toggle("open", open); toggle.setAttribute("aria-expanded", open); };
+  toggle.onclick = () => setOpen(!more.classList.contains("open"));
+  // abre sozinho ao buscar ou ao ir para um efeito
+  document.getElementById("search").addEventListener("input", e => { if (e.target.value.trim()) setOpen(true); });
+  document.querySelector(".pager-next").addEventListener("click", () => setOpen(true));
 })();
 </script>
 </body>

@@ -487,48 +487,245 @@ export function mountTextScramble(el, options = {}) {
 }
 </script>
 
-<script type="text/plain" id="src-ascii-video">
+<script type="text/plain" id="src-reticula-organica">
 /**
- * ASCII Video — arte ASCII animada (estilo Hex Dump) renderizada como
- * vídeo em loop. Leve: não usa canvas nem JavaScript por frame.
- *
- * Arte original: "Minimal" de Tanisha (@tanusahu9894) no 21st.dev — licença MIT.
+ * Retícula Orgânica — faixas de luz que fluem, desenhadas com a retícula
+ * de pontos da Sekke (dither Bayer 8×8 com pontos circulares).
+ * A densidade de pontos cria volume; o cursor acende a retícula por perto.
  *
  * @param {HTMLElement} el       Container do efeito
  * @param {Object}      options
- * @param {string}  options.src     URL do vídeo .mp4 (obrigatório)
- * @param {string}  options.poster  Imagem mostrada antes do vídeo carregar
- * @param {string}  options.label   Descrição para leitores de tela
- * @param {string}  options.fit     "cover" (padrão) ou "contain"
- * @returns {Function} destroy — remove o vídeo
+ * @param {number}  options.gap       Distância entre pontos em px (padrão 7)
+ * @param {number}  options.dot       Diâmetro do ponto em relação ao gap, 0–1 (padrão 0.42)
+ * @param {string}  options.color     Cor dos pontos (padrão "#faf9fb")
+ * @param {string}  options.background Cor do fundo, ou "transparent" (padrão "#121113")
+ * @param {number}  options.speed     Velocidade do fluxo (padrão 1)
+ * @param {number}  options.radius    Raio de luz do cursor em px (padrão 160)
+ * @returns {Function} destroy — remove o efeito e os listeners
  */
-export function mountAsciiVideo(el, options = {}) {
-  const o = { src: "", poster: "", label: "Arte ASCII animada", fit: "cover", ...options };
+export function mountReticulaOrganica(el, options = {}) {
+  const o = { gap: 7, dot: 0.42, color: "#faf9fb", background: "#121113", speed: 1, radius: 160, ...options };
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const video = document.createElement("video");
-  video.src = o.src;
-  if (o.poster) video.poster = o.poster;
-  video.muted = true;
-  video.loop = true;
-  video.playsInline = true;
-  video.autoplay = !reduce;
-  video.setAttribute("aria-label", o.label);
-  video.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:" + o.fit;
-  el.appendChild(video);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+  el.appendChild(canvas);
 
-  // pausa quando sai da tela para economizar bateria
-  const io = new IntersectionObserver((entries) => {
-    if (reduce) return;
-    entries[0].isIntersecting ? video.play().catch(() => {}) : video.pause();
-  });
-  io.observe(el);
+  // Matriz de Bayer 8×8 — o mesmo algoritmo usado nas texturas da marca
+  const B = [
+    0, 32, 8, 40, 2, 34, 10, 42,  48, 16, 56, 24, 50, 18, 58, 26,
+    12, 44, 4, 36, 14, 46, 6, 38,  60, 28, 52, 20, 62, 30, 54, 22,
+    3, 35, 11, 43, 1, 33, 9, 41,  51, 19, 59, 27, 49, 17, 57, 25,
+    15, 47, 7, 39, 13, 45, 5, 37,  63, 31, 55, 23, 61, 29, 53, 21,
+  ].map((v) => (v + 0.5) / 64);
+
+  let w = 0, h = 0, cols = 0, rows = 0, raf = 0;
+  let mx = -1e4, my = -1e4, sx = -1e4, sy = -1e4;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = el.clientWidth; h = el.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(w / o.gap) + 1; rows = Math.ceil(h / o.gap) + 1;
+  }
+
+  // Uma faixa: centro que ondula, largura variável e sombreado de um lado (volume)
+  function band(nx, ny, t, a) {
+    const c = a.y + a.amp * Math.sin(nx * a.f + t * a.s + a.p) + a.amp * 0.4 * Math.sin(nx * a.f * 2.3 - t * a.s * 0.7);
+    const width = a.w * (0.75 + 0.25 * Math.sin(nx * 2.1 + t * 0.6 + a.p));
+    const d = (ny - c) / width;
+    if (d < -1 || d > 1) return 0;
+    const body = 1 - d * d;                 // forma arredondada
+    const shade = 0.55 + 0.45 * (-d);       // luz vinda de cima
+    return body * shade * a.k;
+  }
+
+  const BANDS = [
+    { y: 0.30, amp: 0.16, f: 3.2, s: 0.35, p: 0.0, w: 0.17, k: 1.05 },
+    { y: 0.62, amp: 0.14, f: 2.6, s: -0.28, p: 1.7, w: 0.13, k: 0.95 },
+    { y: 0.95, amp: 0.10, f: 1.9, s: 0.22, p: 3.1, w: 0.12, k: 0.85 },
+  ];
+
+  function draw(now) {
+    const t = (reduce ? 0 : now * 0.001) * o.speed;
+    sx += (mx - sx) * 0.1; sy += (my - sy) * 0.1;
+    if (o.background === "transparent") ctx.clearRect(0, 0, w, h);
+    else { ctx.fillStyle = o.background; ctx.fillRect(0, 0, w, h); }
+    ctx.fillStyle = o.color;
+    ctx.beginPath();
+    const r = (o.gap * o.dot) / 2;
+    const aspect = h / w;
+    for (let j = 0; j < rows; j++) {
+      const y = j * o.gap;
+      const ny = y / h;
+      for (let i = 0; i < cols; i++) {
+        const x = i * o.gap;
+        const nx = (x / w) / Math.max(aspect, 0.5) * 0.6;
+        let v = 0;
+        for (const b of BANDS) v = Math.max(v, band(nx, ny, t, b));
+        const dx = x - sx, dy = y - sy;
+        const dd = dx * dx + dy * dy, rr = o.radius * o.radius;
+        if (dd < rr) v += (1 - dd / rr) * 0.45;
+        if (v > B[(j & 7) * 8 + (i & 7)]) {
+          ctx.moveTo(x + r, y);
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+        }
+      }
+    }
+    ctx.fill();
+    raf = requestAnimationFrame(draw);
+  }
+
+  function onMove(e) {
+    const b = el.getBoundingClientRect();
+    mx = e.clientX - b.left; my = e.clientY - b.top;
+    if (sx < -1e3) { sx = mx; sy = my; }
+  }
+  function onLeave() { mx = my = -1e4; sx = sy = -1e4; }
+
+  const ro = new ResizeObserver(resize);
+  ro.observe(el);
+  resize();
+  el.addEventListener("pointermove", onMove);
+  el.addEventListener("pointerleave", onLeave);
+  raf = requestAnimationFrame(draw);
 
   return function destroy() {
-    io.disconnect();
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-    video.remove();
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    el.removeEventListener("pointermove", onMove);
+    el.removeEventListener("pointerleave", onLeave);
+    canvas.remove();
+  };
+}
+</script>
+
+<script type="text/plain" id="src-reticula-geometrica">
+/**
+ * Retícula Geométrica — malha regular de pontos recortada em módulos
+ * triangulares, como os padrões das capas técnicas da Sekke.
+ * Os módulos se redesenham em ondas; o cursor vira os módulos por perto.
+ *
+ * @param {HTMLElement} el       Container do efeito
+ * @param {Object}      options
+ * @param {number}  options.gap        Distância entre pontos em px (padrão 8)
+ * @param {number}  options.dot        Diâmetro do ponto em relação ao gap, 0–1 (padrão 0.5)
+ * @param {number}  options.module     Pontos por lado de cada módulo (padrão 12)
+ * @param {string}  options.color      Cor dos pontos (padrão "#faf9fb")
+ * @param {string}  options.background Cor do fundo, ou "transparent" (padrão "#121113")
+ * @param {number}  options.interval   Tempo entre ondas em ms (padrão 2600)
+ * @returns {Function} destroy — remove o efeito e os listeners
+ */
+export function mountReticulaGeometrica(el, options = {}) {
+  const o = { gap: 8, dot: 0.5, module: 12, color: "#faf9fb", background: "#121113", interval: 2600, ...options };
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+  el.appendChild(canvas);
+
+  // Formas de cada módulo: 4 triângulos (um por canto), cheio e vazio
+  const SHAPES = [
+    (u, v) => u >= v,          // triângulo superior direito
+    (u, v) => u <= v,          // triângulo inferior esquerdo
+    (u, v) => u + v <= 1,      // triângulo superior esquerdo
+    (u, v) => u + v >= 1,      // triângulo inferior direito
+    () => true,                // cheio
+    () => false,               // vazio
+  ];
+  const WEIGHTS = [3, 3, 3, 3, 1, 2];
+  const pick = () => {
+    let n = Math.random() * WEIGHTS.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < WEIGHTS.length; i++) if ((n -= WEIGHTS[i]) < 0) return i;
+    return 0;
+  };
+
+  let w = 0, h = 0, mcols = 0, mrows = 0, raf = 0, tiles = [];
+  let mx = -1e4, my = -1e4, lastWave = 0;
+  const DUR = 700; // duração da transição de cada módulo
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = el.clientWidth; h = el.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const size = o.module * o.gap;
+    mcols = Math.ceil(w / size) + 1; mrows = Math.ceil(h / size) + 1;
+    tiles = [];
+    for (let k = 0; k < mcols * mrows; k++) tiles.push({ from: pick(), to: pick(), start: -1e9 });
+  }
+
+  function wave(now) {
+    // nova onda varre os módulos da esquerda para a direita
+    const ox = Math.random() * mcols;
+    tiles.forEach((t, k) => {
+      if (Math.random() < 0.45) {
+        const col = k % mcols, row = Math.floor(k / mcols);
+        t.from = t.to; t.to = pick();
+        t.start = now + (Math.abs(col - ox) + row * 0.5) * 70;
+      }
+    });
+  }
+
+  function flipNear(now) {
+    const size = o.module * o.gap;
+    const c = Math.floor(mx / size), r = Math.floor(my / size);
+    if (c < 0 || r < 0 || c >= mcols || r >= mrows) return;
+    const t = tiles[r * mcols + c];
+    if (now - t.start > DUR) { t.from = t.to; t.to = (t.to + 1) % 4; t.start = now; }
+  }
+
+  function draw(now) {
+    if (!reduce && now - lastWave > o.interval) { wave(now); lastWave = now; }
+    if (mx > -1e3) flipNear(now);
+    if (o.background === "transparent") ctx.clearRect(0, 0, w, h);
+    else { ctx.fillStyle = o.background; ctx.fillRect(0, 0, w, h); }
+    ctx.fillStyle = o.color;
+    ctx.beginPath();
+    const r = (o.gap * o.dot) / 2, n = o.module;
+    for (let tr = 0; tr < mrows; tr++) {
+      for (let tc = 0; tc < mcols; tc++) {
+        const t = tiles[tr * mcols + tc];
+        // progresso da transição: os pontos novos entram numa varredura diagonal
+        const p = reduce ? 1 : Math.min(1, Math.max(0, (now - t.start) / DUR));
+        const A = SHAPES[t.from], Bs = SHAPES[t.to];
+        for (let j = 0; j < n; j++) {
+          for (let i = 0; i < n; i++) {
+            const u = (i + 0.5) / n, v = (j + 0.5) / n;
+            const on = (u + v) / 2 < p ? Bs(u, v) : A(u, v);
+            if (!on) continue;
+            const x = (tc * n + i) * o.gap + o.gap / 2;
+            const y = (tr * n + j) * o.gap + o.gap / 2;
+            ctx.moveTo(x + r, y);
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+          }
+        }
+      }
+    }
+    ctx.fill();
+    raf = requestAnimationFrame(draw);
+  }
+
+  function onMove(e) {
+    const b = el.getBoundingClientRect();
+    mx = e.clientX - b.left; my = e.clientY - b.top;
+  }
+  function onLeave() { mx = my = -1e4; }
+
+  const ro = new ResizeObserver(resize);
+  ro.observe(el);
+  resize();
+  el.addEventListener("pointermove", onMove);
+  el.addEventListener("pointerleave", onLeave);
+  raf = requestAnimationFrame(draw);
+
+  return function destroy() {
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    el.removeEventListener("pointermove", onMove);
+    el.removeEventListener("pointerleave", onLeave);
+    canvas.remove();
   };
 }
 </script>
@@ -569,36 +766,24 @@ const EFFECTS = [
     demoOptions: { text: "Sekke" },
     demoStyle: "display:grid;place-items:center;font:500 clamp(56px,12vw,160px)/1 var(--mono);letter-spacing:-0.04em;cursor:default",
   },  {
-    id: "minimal-shimmer",
-    src: "ascii-video",
-    name: "Minimal Shimmer",
-    fn: "mountAsciiVideo",
-    component: "MinimalShimmer",
-    description: "Arte ASCII no estilo Hex Dump com um brilho que percorre os caracteres. É um vídeo em loop: leve, sem canvas, ótimo para fundo de hero.",
-    credit: { name: "Tanisha", url: "https://21st.dev/@tanusahu9894/components/minimal-2", license: "MIT" },
-    tags: ["Vídeo", "ASCII", "Fundo"],
-    hint: "Loop automático",
-    demoOptions: {
-      src: "https://assets.21st.dev/ascii-recipes/videos/user_3GdLUDAN6ieID1Fu8OTL6zl5Al1/d75636de-972c-4d6c-8781-0594203f1996.mp4",
-      poster: "https://assets.21st.dev/ascii-recipes/thumbnails/user_3GdLUDAN6ieID1Fu8OTL6zl5Al1/9e491c00-28aa-41a0-a325-2c7f061a44a0.webp",
-      label: "Minimal Shimmer — arte ASCII animada",
-    },
+    id: "reticula-organica",
+    name: "Retícula Orgânica",
+    fn: "mountReticulaOrganica",
+    component: "ReticulaOrganica",
+    description: "Faixas de luz que fluem, desenhadas com a retícula de pontos da Sekke (Bayer 8×8, pontos circulares). A densidade dos pontos dá volume; o cursor acende a retícula por perto.",
+    tags: ["Canvas", "Retícula", "Fundo", "Sistema gráfico"],
+    hint: "Passe o mouse",
+    demoOptions: {},
   },
   {
-    id: "minimal-pulse",
-    src: "ascii-video",
-    name: "Minimal Pulse",
-    fn: "mountAsciiVideo",
-    component: "MinimalPulse",
-    description: "A mesma arte ASCII em Hex Dump, agora pulsando em ondas. Vídeo em loop, sem dependências.",
-    credit: { name: "Tanisha", url: "https://21st.dev/@tanusahu9894/components/minimal", license: "MIT" },
-    tags: ["Vídeo", "ASCII", "Fundo"],
-    hint: "Loop automático",
-    demoOptions: {
-      src: "https://assets.21st.dev/ascii-recipes/videos/user_3GdLUDAN6ieID1Fu8OTL6zl5Al1/92e01a9c-a576-4371-b992-48cec55b97be.mp4",
-      poster: "https://assets.21st.dev/ascii-recipes/thumbnails/user_3GdLUDAN6ieID1Fu8OTL6zl5Al1/a30f332e-8a73-4a79-b394-1dab72ea63b8.webp",
-      label: "Minimal Pulse — arte ASCII animada",
-    },
+    id: "reticula-geometrica",
+    name: "Retícula Geométrica",
+    fn: "mountReticulaGeometrica",
+    component: "ReticulaGeometrica",
+    description: "Malha regular de pontos recortada em módulos triangulares, como nos padrões das capas técnicas. Os módulos se redesenham em ondas e viram quando o cursor passa.",
+    tags: ["Canvas", "Padrão", "Fundo", "Sistema gráfico"],
+    hint: "Passe o mouse",
+    demoOptions: {},
   },
 ];
 

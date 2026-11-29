@@ -124,6 +124,16 @@
     background: rgba(0,0,0,.7); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px;
   }
 
+  .preview .colors {
+    position: absolute; right: 12px; bottom: 12px; z-index: 2; display: flex; gap: 6px;
+    background: rgba(0,0,0,.7); border: 1px solid var(--line); border-radius: 99px; padding: 4px 6px 4px 10px;
+  }
+  .preview .colors label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+  .preview .colors input { width: 22px; height: 22px; padding: 0; border: 1px solid var(--line-2); border-radius: 99px; background: none; cursor: pointer; }
+  .preview .colors input::-webkit-color-swatch-wrapper { padding: 0; }
+  .preview .colors input::-webkit-color-swatch { border: 0; border-radius: 99px; }
+  .preview .colors input::-moz-color-swatch { border: 0; border-radius: 99px; }
+
   /* ---------- Barra de ações (estilo 21st) ---------- */
   .actions { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
   .btn {
@@ -509,7 +519,6 @@ export function mountTexturaAscii(el, options = {}) {
  * Lê os pontos do SVG (posição, tamanho e cor ficam exatamente como no
  * arquivo) e aplica o movimento da Textura Pontos: uma onda diagonal e
  * uma leve cintilação fazem os pontos encolherem, apagarem e voltarem.
- * O cursor devolve os pontos ao tamanho original por perto.
  * Com prefers-reduced-motion, mostra o SVG parado, igual ao arquivo.
  *
  * @param {HTMLElement} el       Container do efeito
@@ -517,17 +526,17 @@ export function mountTexturaAscii(el, options = {}) {
  * @param {string}  options.src        URL do SVG (padrão "assets/sekke-textura-signup.svg")
  * @param {string}  options.svg        Conteúdo do SVG em texto (usa no lugar de src)
  * @param {string}  options.fit        "contain" (SVG inteiro) ou "cover" (preenche) (padrão "contain")
+ * @param {string}  options.color      Cor dos pontos (padrão: a cor do próprio SVG)
  * @param {string}  options.background Cor do fundo (padrão "#FAF9FB")
  * @param {number}  options.speed      Velocidade da animação (padrão 1)
  * @param {string}  options.accent     Cor de destaque (padrão Lilac "#BE93E4")
  * @param {number}  options.accentRate Fração de pontos em destaque (padrão 0.012)
- * @param {number}  options.radius     Raio do cursor em px (padrão 140)
- * @returns {Function} destroy — remove o efeito e os listeners
+ * @returns {Function} destroy — remove o efeito
  */
 export function mountTexturaSignup(el, options = {}) {
   const o = {
-    src: "assets/sekke-textura-signup.svg", svg: "", fit: "contain", background: "#FAF9FB",
-    speed: 1, accent: "#BE93E4", accentRate: 0.012, radius: 140, ...options,
+    src: "assets/sekke-textura-signup.svg", svg: "", fit: "contain", color: "", background: "#FAF9FB",
+    speed: 1, accent: "#BE93E4", accentRate: 0.012, ...options,
   };
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = document.createElement("canvas");
@@ -561,7 +570,6 @@ export function mountTexturaSignup(el, options = {}) {
   }
 
   let w = 0, h = 0, dpr = 1, scale = 1, ox = 0, oy = 0, raf = 0, ready = false;
-  let mx = -1e4, my = -1e4, sx = -1e4, sy = -1e4;
 
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -578,10 +586,8 @@ export function mountTexturaSignup(el, options = {}) {
     raf = requestAnimationFrame(draw);
     if (!ready || !w) return;
     const t = now * 0.001 * o.speed;
-    sx += (mx - sx) * 0.1; sy += (my - sy) * 0.1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = o.background; ctx.fillRect(0, 0, w, h);
-    const rr = o.radius * o.radius;
     const byColor = new Map();
     for (const d of dots) {
       const px = ox + d.x * scale, py = oy + d.y * scale;
@@ -590,12 +596,10 @@ export function mountTexturaSignup(el, options = {}) {
         const wave = 0.5 + 0.5 * Math.sin((px * 0.09 - py * 0.06) / 14 - t * 1.6) // mesma onda da Textura Pontos;
         const flick = 0.5 + 0.5 * Math.sin(t * (2 + d.seed * 4) + d.seed * 40);
         s = 0.55 + 0.45 * wave + (flick - 0.5) * 0.3;
-        const dx = px - sx, dy = py - sy, dd = dx * dx + dy * dy;
-        if (dd < rr) s += (1 - dd / rr) * 0.8;
         if (s < 0.3 + d.seed * 0.15) continue; // apaga no vale da onda
         s = Math.min(1, s);
       }
-      const c = !reduce && d.seed < o.accentRate ? o.accent : d.fill;
+      const c = !reduce && d.seed < o.accentRate ? o.accent : o.color || d.fill;
       let path = byColor.get(c);
       if (!path) byColor.set(c, (path = new Path2D()));
       const r = d.r * scale * s;
@@ -605,13 +609,6 @@ export function mountTexturaSignup(el, options = {}) {
     for (const [c, path] of byColor) { ctx.fillStyle = c; ctx.fill(path); }
   }
 
-  function onMove(e) {
-    const b = el.getBoundingClientRect();
-    mx = e.clientX - b.left; my = e.clientY - b.top;
-    if (sx < -1e3) { sx = mx; sy = my; }
-  }
-  function onLeave() { mx = my = -1e4; sx = sy = -1e4; }
-
   let alive = true;
   const start = (text) => { if (!alive) return; parse(text); layout(); ready = true; };
   if (o.svg) start(o.svg);
@@ -620,16 +617,12 @@ export function mountTexturaSignup(el, options = {}) {
 
   const ro = new ResizeObserver(layout);
   ro.observe(el);
-  el.addEventListener("pointermove", onMove);
-  el.addEventListener("pointerleave", onLeave);
   raf = requestAnimationFrame(draw);
 
   return function destroy() {
     alive = false;
     cancelAnimationFrame(raf);
     ro.disconnect();
-    el.removeEventListener("pointermove", onMove);
-    el.removeEventListener("pointerleave", onLeave);
     canvas.remove();
   };
 }
@@ -692,9 +685,13 @@ const EFFECTS = [
     name: "Textura Signup",
     fn: "mountTexturaSignup",
     component: "TexturaSignup",
-    description: "O SVG de retícula do signup animado com o movimento da Textura Pontos. Os pontos continuam exatamente onde estão no arquivo; a onda diagonal os encolhe e apaga, e o cursor os traz de volta.",
+    description: "O SVG de retícula do signup animado com o movimento da Textura Pontos. Os pontos continuam exatamente onde estão no arquivo; a onda diagonal os encolhe, apaga e traz de volta, sem interação.",
     tags: ["Canvas", "Retícula", "SVG", "Fundo"],
-    hint: "Passe o mouse",
+    hint: "Animação contínua",
+    colorControls: [
+      { key: "color", label: "Pontos", value: "#121113" },
+      { key: "background", label: "Fundo", value: "#FAF9FB" },
+    ],
     demoOptions: { src: "assets/sekke-textura-signup.svg" },
     previewOptions: { svg: document.getElementById("svg-textura-signup").textContent },
   },
@@ -843,10 +840,10 @@ function toast(msg) {
 }
 
 /* Executa o MESMO código que o dev copia */
-function runEffect(e, el) {
+function runEffect(e, el, extra = {}) {
   const code = src(e).replace(/^export\s+/m, "");
   const mount = new Function(code + "\nreturn " + e.fn + ";")();
-  return mount(el, { ...e.demoOptions, ...(e.previewOptions || {}) });
+  return mount(el, { ...e.demoOptions, ...(e.previewOptions || {}), ...extra });
 }
 
 const main = document.getElementById("main");
@@ -880,7 +877,10 @@ EFFECTS.forEach(e => {
       e.tags.map(t => '<span class="tag">' + t + "</span>").join("") + "</div>" +
       (e.credit ? '<p class="credit">Arte original: <a href="' + e.credit.url + '" target="_blank" rel="noopener">' + e.credit.name + "</a> · licença " + e.credit.license + "</p>" : "") +
     "</div>" +
-    '<div class="preview"><div class="stage" style="position:absolute;inset:0;' + (e.demoStyle || "") + '"></div><span class="hint">' + e.hint + "</span></div>" +
+    '<div class="preview"><div class="stage" style="position:absolute;inset:0;' + (e.demoStyle || "") + '"></div><span class="hint">' + e.hint + "</span>" +
+      (e.colorControls ? '<div class="colors">' + e.colorControls.map(c =>
+        '<label>' + c.label + '<input type="color" data-key="' + c.key + '" value="' + c.value + '" aria-label="Cor: ' + c.label + '"></label>').join("") + "</div>" : "") +
+    "</div>" +
     '<div class="actions">' +
       '<button class="btn ghost" data-act="toggle-code" aria-expanded="false">' + ICON.code + "Ver código</button>" +
       '<div class="split">' +
@@ -905,8 +905,14 @@ EFFECTS.forEach(e => {
     "</div><pre></pre></div>";
   main.appendChild(s);
 
-  // Preview
-  runEffect(e, s.querySelector(".stage"));
+  // Preview (com seletores de cor quando o efeito tem)
+  const stage = s.querySelector(".stage");
+  let destroyPreview = runEffect(e, stage);
+  s.querySelectorAll(".colors input").forEach(inp => inp.addEventListener("input", () => {
+    const extra = {};
+    s.querySelectorAll(".colors input").forEach(i => { extra[i.dataset.key] = i.value; });
+    destroyPreview(); destroyPreview = runEffect(e, stage, extra);
+  }));
 
   // Painel de código
   const panel = s.querySelector(".code"), pre = panel.querySelector("pre");

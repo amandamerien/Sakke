@@ -1553,6 +1553,18 @@ document.querySelectorAll(".flow").forEach(flow => {
     frame.src = page + "?estado=" + b.dataset.estado;
   }));
 });
+// a tela avisa em que etapa está (ex.: clicou em "Enviar link") e o destaque acompanha, sem recarregar
+window.addEventListener("message", e => {
+  const estado = e.data && e.data.sekkeFlow;
+  if (!estado) return;
+  document.querySelectorAll(".flow").forEach(flow => {
+    if (flow.querySelector("iframe").contentWindow !== e.source) return;
+    flow.querySelectorAll(".flow-step").forEach(x => {
+      const on = x.dataset.estado === estado;
+      x.classList.toggle("on", on); x.setAttribute("aria-pressed", on);
+    });
+  });
+});
 
 /* Ao entrar, a página abre sempre na capa */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";

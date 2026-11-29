@@ -332,10 +332,12 @@ const submit = form.querySelector(".submit");
 const pedir = document.getElementById("step-pedir");
 const enviado = document.getElementById("step-enviado");
 
+// avisa o menu (quando a tela está dentro dele) em que etapa do fluxo está
+function report(estado) { if (window.parent !== window) window.parent.postMessage({ sekkeFlow: estado }, "*"); }
 function update() { submit.disabled = !email.value.trim(); }
 function showSent(on) { pedir.classList.toggle("is-hidden", on); enviado.classList.toggle("is-hidden", !on); }
 
-form.addEventListener("input", update);
+form.addEventListener("input", () => { update(); report(email.value.trim() ? "email" : "esqueci"); });
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   if (submit.disabled || submit.classList.contains("is-loading")) return;
@@ -345,10 +347,11 @@ form.addEventListener("submit", (e) => {
     submit.classList.remove("is-loading");
     submit.innerHTML = '<span class="label">Enviar link</span>';
     showSent(true);
+    report("enviado");
   }, 1200);
 });
 // "Voltar ao login": por enquanto volta para o início deste fluxo
-document.getElementById("voltar").addEventListener("click", () => { form.reset(); update(); showSent(false); });
+document.getElementById("voltar").addEventListener("click", () => { form.reset(); update(); showSent(false); report("esqueci"); });
 
 /* Estados do fluxo (?estado=...), usados no menu */
 const estado = new URLSearchParams(location.search).get("estado");

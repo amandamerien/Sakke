@@ -334,6 +334,14 @@ const toggleImg = toggle.querySelector("img");
 function update() {
   submit.disabled = !(email.value.trim() && senha.value);
 }
+// avisa o menu (quando a tela está dentro dele) em que etapa do fluxo está
+function report() {
+  if (window.parent === window) return;
+  const estado = submit.classList.contains("is-loading") ? "loading"
+    : email.value.trim() && senha.value ? (senha.type === "text" ? "ver-senha" : "email-senha")
+    : email.value.trim() ? "email" : "login";
+  window.parent.postMessage({ sekkeFlow: estado }, "*");
+}
 function showPassword(show) {
   senha.type = show ? "text" : "password";
   toggle.setAttribute("aria-pressed", show);
@@ -348,13 +356,13 @@ function setLoading(on) {
     : '<span class="label">Acessar plataforma</span>';
 }
 
-form.addEventListener("input", update);
-toggle.addEventListener("click", () => showPassword(senha.type === "password"));
+form.addEventListener("input", () => { update(); report(); });
+toggle.addEventListener("click", () => { showPassword(senha.type === "password"); report(); });
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   if (submit.disabled || submit.classList.contains("is-loading")) return;
-  setLoading(true);
-  setTimeout(() => setLoading(false), 2500); // exemplo: aqui entraria a chamada de login
+  setLoading(true); report();
+  setTimeout(() => { setLoading(false); report(); }, 2500); // exemplo: aqui entraria a chamada de login
 });
 
 /* Estados do fluxo (?estado=...), usados na prévia do menu */

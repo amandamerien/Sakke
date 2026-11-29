@@ -438,7 +438,7 @@
       <h1>Fluxo de cadastro</h1>
     </div>
     <div class="flow" data-page="exemplo-cadastro.html">
-      <div class="flow-steps" role="group" aria-label="Etapas do cadastro"><button type="button" class="flow-step on" data-estado="cadastro" aria-pressed="true"><span class="flow-num">01</span>Cadastro</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="preenchido" aria-pressed="false"><span class="flow-num">02</span>Cadastro preenchido</button></div>
+      <div class="flow-steps" role="group" aria-label="Etapas do cadastro"><button type="button" class="flow-step on" data-estado="cadastro" aria-pressed="true"><span class="flow-num">01</span>Cadastro</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="preenchendo" aria-pressed="false"><span class="flow-num">02</span>Preenchendo</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="preenchido" aria-pressed="false"><span class="flow-num">03</span>Dados cadastrados</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="ver-senha" aria-pressed="false"><span class="flow-num">04</span>Visualizar senha</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="loading" aria-pressed="false"><span class="flow-num">05</span>Loading</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="codigo" data-page="exemplo-cadastro-codigo.html" aria-pressed="false"><span class="flow-num">06</span>Código de verificação</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="codigo-preenchido" data-page="exemplo-cadastro-codigo.html" aria-pressed="false"><span class="flow-num">07</span>Código preenchido</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="codigo-invalido" data-page="exemplo-cadastro-codigo.html" aria-pressed="false"><span class="flow-num">08</span>Código inválido</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="criada" data-page="exemplo-cadastro-codigo.html" aria-pressed="false"><span class="flow-num">09</span>Conta criada</button></div>
       <div class="flow-stage"><iframe title="Tela de cadastro (interativa)" src="exemplo-cadastro.html?estado=cadastro"></iframe></div>
       <a class="flow-open" href="exemplo-cadastro.html">Testar como usuário ↗</a>
     </div>
@@ -1546,7 +1546,7 @@ document.querySelectorAll(".flow").forEach(flow => {
   new ResizeObserver(fit).observe(stage); fit();
   flow.querySelectorAll(".flow-step").forEach(b => b.addEventListener("click", () => {
     flow.querySelectorAll(".flow-step").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
-    frame.src = page + "?estado=" + b.dataset.estado;
+    frame.src = (b.dataset.page || page) + "?estado=" + b.dataset.estado;
   }));
 });
 // a tela avisa em que etapa está (ex.: clicou em "Enviar link") e o destaque acompanha, sem recarregar

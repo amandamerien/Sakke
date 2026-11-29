@@ -238,10 +238,16 @@ form.querySelectorAll(".toggle-pass").forEach((b) => b.addEventListener("click",
   showPassword(b, document.getElementById(b.dataset.for).type === "password"); report();
 }));
 
-/* Fluxo "Acesso → Cadastro": etapas usadas no menu (?estado=cadastro, preenchido) */
+/* Fluxo "Acesso → Cadastro": etapas usadas no menu
+   cadastro → preenchendo → preenchido → ver-senha → loading → (tela de código) */
+const PAGINA_CODIGO = "exemplo-cadastro-codigo.html";
+const filled = () => [...form.querySelectorAll("input")].every((i) => i.value.trim());
 function report() {
   if (window.parent === window) return;
-  const estado = form.nome.value.trim() && form.email.value.trim() ? "preenchido" : "cadastro";
+  const algum = [...form.querySelectorAll("input")].some((i) => i.value.trim());
+  const estado = submit.classList.contains("is-loading") ? "loading"
+    : filled() ? (form.querySelector('input[name^="senha"][type="text"]') ? "ver-senha" : "preenchido")
+    : algum ? "preenchendo" : "cadastro";
   window.parent.postMessage({ sekkeFlow: estado }, "*");
 }
 form.addEventListener("input", () => report());
@@ -256,17 +262,15 @@ function setLoading(on) {
   submit.setAttribute("aria-busy", on);
   submit.innerHTML = on ? '<img class="spinner" src="assets/login/spinner.svg" width="16" height="16" alt="Criando conta" />' : "Criar conta";
 }
+// "Criar conta": loading e, em seguida, a tela do código de verificação
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   if (submit.disabled || submit.classList.contains("is-loading")) return;
   if (form.senha.value !== form.senha2.value) { setMismatch(true); form.senha2.focus(); return; }
-  setLoading(true);
-  setTimeout(() => setLoading(false), 2500); // exemplo: aqui entraria a criação da conta
+  setLoading(true); report();
+  setTimeout(() => location.replace(PAGINA_CODIGO + "?estado=codigo"), 2500); // exemplo: aqui entraria a criação da conta
 });
 
-/* Animação dentro do menu (em loop): o cursor clica em cada campo, digita e
-   clica em "Criar conta", que mostra o loading; depois tudo recomeça.
-   Abrindo a tela sozinha ("Testar como usuário"), nada é animado. */
 const DADOS = [
   [form.nome, "Amanda Merien"],
   [form.email, "amanda@sekke.com"],
@@ -274,35 +278,30 @@ const DADOS = [
   [form.senha, "Sekke@2026"],
   [form.senha2, "Sekke@2026"],
 ];
-let autofilling = false;
-const reportReal = report;
-report = () => { if (!autofilling) reportReal(); };
-const tell = (estado) => { if (window.parent !== window) window.parent.postMessage({ sekkeFlow: estado }, "*"); };
+const put = (input, v) => { input.value = v; input.dispatchEvent(new Event("input", { bubbles: true })); };
+const toggles = [...form.querySelectorAll(".toggle-pass")];
 
-async function animar(jaPreenchendo) {
+/* Animação dentro do menu (em loop): o cursor preenche cada campo, mostra as
+   senhas, clica em "Criar conta" e segue para o código de verificação.
+   Abrindo a tela sozinha ("Testar como usuário"), nada é animado. */
+async function animar() {
   await DemoCursor.whenVisible();
   const c = DemoCursor();
-  autofilling = true;
-  if (jaPreenchendo) tell("preenchido");
   await c.show();
-  for (const [input, v] of DADOS) {
-    await c.moveTo(input); await c.click(input);
-    if (input === form.nome) tell("preenchido"); // clicou no nome: etapa 02
-    await c.type(input, v);
-  }
-  autofilling = false;
-  await c.moveTo(submit); await c.click(submit); // "Criar conta" → loading
-  await c.wait(2600);
-  await c.hide();
-  DemoCursor.restart("cadastro", 900);
+  for (const [input, v] of DADOS) { await c.moveTo(input); await c.click(input); await c.type(input, v); }
+  for (const t of toggles) { await c.moveTo(t, "center"); await c.click(t); }   // visualizar senha
+  await c.wait(500);
+  await c.moveTo(submit); await c.click(submit);                               // loading → código
 }
 
 const estadoInicial = new URLSearchParams(location.search).get("estado");
-if (window.DemoCursor && DemoCursor.enabled() && (estadoInicial === "cadastro" || estadoInicial === "preenchido")) {
-  animar(estadoInicial === "preenchido");
-} else if (estadoInicial === "preenchido") {
-  // sem animação (tela sozinha ou menos movimento): já abre preenchido
-  DADOS.forEach(([input, v]) => { input.value = v; input.dispatchEvent(new Event("input", { bubbles: true })); });
+if (estadoInicial === "cadastro" && window.DemoCursor && DemoCursor.enabled()) animar();
+else if (estadoInicial === "preenchendo") {
+  put(form.nome, "Amanda Merien"); put(form.email, "amanda@sekke.com"); cel.focus();
+} else if (["preenchido", "ver-senha", "loading"].includes(estadoInicial)) {
+  DADOS.forEach(([input, v]) => put(input, v));
+  if (estadoInicial !== "preenchido") toggles.forEach((t) => showPassword(t, true));
+  if (estadoInicial === "loading") setLoading(true);
 }
 </script>
 </body>

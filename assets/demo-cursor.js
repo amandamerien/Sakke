@@ -73,9 +73,10 @@ window.DemoCursor = function DemoCursor() {
 // só anima dentro do menu e para quem não pediu menos movimento
 window.DemoCursor.enabled = () => window.parent !== window && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 // loop: espera um pouco, volta o destaque do menu para a etapa 01 e recomeça a tela do zero
-window.DemoCursor.restart = (first, delay = 1800) => setTimeout(() => {
+// (page: outra tela do mesmo fluxo, ex. voltar do código para o cadastro)
+window.DemoCursor.restart = (first, delay = 1800, page) => setTimeout(() => {
   window.parent.postMessage({ sekkeFlow: first }, "*");
-  location.replace(location.pathname + "?estado=" + first);
+  location.replace((page || location.pathname) + "?estado=" + first);
 }, delay);
 // espera a tela estar visível (no menu, os fluxos escondidos têm tamanho zero)
 window.DemoCursor.whenVisible = () => new Promise((res) => {

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sekke design — Acesse sua conta</title>
+<link rel="icon" type="image/svg+xml" href="assets/sekke-brand-mark-reverse.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet" />
+<!--
+  Fluxo "Acesso → Login" do Figma (Sakke). Uma tela só, com os estados do fluxo:
+  vazio → e-mail → e-mail & senha → visualizar senha → loading.
+  Para abrir num estado específico: exemplo-login.html?estado=email
+  (login, email, email-senha, ver-senha, loading). Com ?demo=1 a tela fica
+  só para visualização (usada na prévia do menu).
+  PP Neue Montreal é usada quando estiver instalada; senão, Geist.
+-->
+<style>
+  :root {
+    --canvas: #121113;
+    --elevado: #151416;
+    --desabilitado: #211f26;
+    --border-sutil: #29272a;
+    --border-padrao: #3f384d;
+    --acao: #583073;
+    --acao-hover: #6b3a8f;
+    --texto-primario: #faf9fb;
+    --texto-secundario: #a5a1aa;
+    --texto-placeholder: #84828e;
+    --texto-desabilitado: #57525b;
+    --lilac: #be93e4;
+    --sans: "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--canvas); color: var(--texto-primario);
+    font: 400 16px/1.4 var(--sans); -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center;
+    gap: clamp(40px, 10vh, 104px); padding: clamp(48px, 13.3vh, 136px) 24px 48px;
+  }
+  .page::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: url("assets/login/fundo.jpg") center / cover no-repeat; opacity: .45;
+  }
+  .logo { position: relative; display: flex; align-items: center; gap: 12.567px; }
+  .logo img { display: block; }
+
+  .card {
+    position: relative; width: 100%; max-width: 460px; padding: 40px; border-radius: 24px; background: var(--elevado);
+    display: flex; flex-direction: column; gap: 40px;
+    box-shadow: inset 0 .25px .25px rgba(255,255,255,.06), inset 0 .75px .75px rgba(255,255,255,.04), inset .5px 1.5px .5px rgba(255,255,255,.04);
+  }
+  .head { display: flex; flex-direction: column; gap: 4px; }
+  .head h1 { font-weight: 500; font-size: 32px; line-height: 1.15; letter-spacing: -0.32px; }
+  .head p { font-size: 14px; line-height: 1.5; color: var(--texto-placeholder); }
+
+  form { display: flex; flex-direction: column; gap: 24px; }
+  .fields { display: flex; flex-direction: column; gap: 20px; }
+  .fields-inner { display: flex; flex-direction: column; gap: 18px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 16px; line-height: 1.4; }
+  .input {
+    display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 53px;
+    background: var(--elevado); border: 1px solid var(--border-sutil); border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(13,13,13,.04); transition: border-color .15s;
+  }
+  .input:hover { border-color: var(--border-padrao); }
+  .input:focus-within { border-color: var(--lilac); }
+  .input > img { flex-shrink: 0; display: block; }
+  .input input {
+    flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; padding: 0;
+    font: 400 14px/1.5 var(--sans); color: var(--texto-primario); caret-color: var(--texto-primario);
+  }
+  .input input::placeholder { color: var(--texto-placeholder); opacity: 1; }
+  .input input:-webkit-autofill,
+  .input input:-webkit-autofill:hover,
+  .input input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--texto-primario);
+    -webkit-box-shadow: 0 0 0 1000px var(--elevado) inset;
+    transition: background-color 9999s ease-out 0s;
+  }
+  .toggle-pass { display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 4px; }
+  .toggle-pass img { display: block; }
+  .toggle-pass:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+  .field-foot { display: flex; justify-content: flex-end; }
+  .forgot { font-size: 14px; line-height: 1.5; color: var(--texto-placeholder); text-decoration: none; border-radius: 4px; }
+  .forgot:hover { color: var(--texto-secundario); }
+
+  .submit {
+    width: 100%; height: 54px; padding: 0 24px; border: 0; border-radius: 6px; cursor: pointer;
+    display: grid; place-items: center;
+    font: 500 16px/1.4 var(--sans); background: var(--acao); color: var(--texto-primario);
+    box-shadow: 0 1px 1px rgba(13,13,13,.04); transition: background .15s, color .15s;
+  }
+  .submit:hover { background: var(--acao-hover); }
+  .submit:disabled { background: var(--desabilitado); color: var(--texto-desabilitado); cursor: not-allowed; }
+  .submit.is-loading, .submit.is-loading:hover { background: var(--acao); cursor: progress; }
+  .submit:focus-visible, .forgot:focus-visible, .switch a:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+  /* spinner pontilhado Sekke: 8 pontos com rastro, girando em 8 quadros */
+  .spinner { display: block; width: 16px; height: 16px; animation: spin .8s steps(8) infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+
+  .switch { text-align: center; padding: 4px 8px; font: 500 14px/1.5 var(--sans); color: var(--texto-secundario); }
+  .switch a { color: var(--texto-primario); text-decoration: none; border-radius: 4px; }
+  .switch a:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* prévia no menu: só visualização */
+  body.demo .card { pointer-events: none; }
+
+  @media (max-width: 520px) {
+    .page { padding: 48px 16px 32px; gap: 40px; }
+    .card { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="logo" aria-label="Sekke">
+    <img src="assets/login/sekke-brand-mark-reverse.svg" width="32.7507" height="32.7507" alt="" />
+    <img src="assets/login/sekke-wordmark-reverse.svg" width="93.6822" height="25.8959" alt="" />
+  </div>
+
+  <main class="card">
+    <div class="head">
+      <h1>Acesse sua conta</h1>
+      <p>Gerencie sua operação de pagamentos.</p>
+    </div>
+
+    <form id="login" novalidate>
+      <div class="fields">
+        <div class="fields-inner">
+          <div class="field">
+            <label for="email">E-mail</label>
+            <div class="input">
+              <img src="assets/signup/user-02.svg" width="16" height="16" alt="" />
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="Digite seu e-mail" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="senha">Senha</label>
+            <div class="input">
+              <img src="assets/signup/lock-01.svg" width="16" height="16" alt="" />
+              <input id="senha" name="senha" type="password" autocomplete="current-password" placeholder="Digite sua senha" required />
+              <button type="button" class="toggle-pass" aria-label="Mostrar senha" aria-pressed="false">
+                <img src="assets/signup/view-off-slash.svg" width="16" height="16" alt="" />
+              </button>
+            </div>
+            <div class="field-foot"><a class="forgot" href="#">Esqueceu sua senha?</a></div>
+          </div>
+        </div>
+        <button class="submit" type="submit" disabled><span class="label">Acessar plataforma</span></button>
+      </div>
+      <p class="switch">Ainda não tem uma conta? <a href="exemplo-signup.html">Crie sua conta</a></p>
+    </form>
+  </main>
+</div>
+
+<script>
+const form = document.getElementById("login");
+const email = document.getElementById("email");
+const senha = document.getElementById("senha");
+const submit = form.querySelector(".submit");
+const toggle = form.querySelector(".toggle-pass");
+const toggleImg = toggle.querySelector("img");
+
+function update() {
+  submit.disabled = !(email.value.trim() && senha.value);
+}
+function showPassword(show) {
+  senha.type = show ? "text" : "password";
+  toggle.setAttribute("aria-pressed", show);
+  toggle.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+  toggleImg.src = show ? "assets/login/view.svg" : "assets/signup/view-off-slash.svg";
+}
+function setLoading(on) {
+  submit.classList.toggle("is-loading", on);
+  submit.setAttribute("aria-busy", on);
+  submit.innerHTML = on
+    ? '<img class="spinner" src="assets/login/spinner.svg" width="16" height="16" alt="Carregando" />'
+    : '<span class="label">Acessar plataforma</span>';
+}
+
+form.addEventListener("input", update);
+toggle.addEventListener("click", () => showPassword(senha.type === "password"));
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (submit.disabled || submit.classList.contains("is-loading")) return;
+  setLoading(true);
+  setTimeout(() => setLoading(false), 2500); // exemplo: aqui entraria a chamada de login
+});
+
+/* Estados do fluxo (?estado=...), usados na prévia do menu */
+const params = new URLSearchParams(location.search);
+const estado = params.get("estado");
+if (params.get("demo")) document.body.classList.add("demo");
+if (estado && estado !== "login") {
+  email.value = "amanda@sakke.com";
+  if (estado !== "email") senha.value = "ug2428724";
+  if (estado === "ver-senha") showPassword(true);
+  update();
+  if (estado === "loading") setLoading(true);
+  if (estado === "email") senha.closest(".input").style.borderColor = "var(--border-padrao)";
+  // no Figma o cursor está sobre o botão nesses estados
+  if (estado === "email-senha" || estado === "ver-senha") submit.style.background = "var(--acao-hover)";
+}
+</script>
+</body>
+</html>

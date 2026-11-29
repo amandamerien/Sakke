@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Spinner">
+<circle id="Dot 1" cx="8" cy="3.44" r="1.44" fill="#FAF9FB"/>
+<circle id="Dot 2" opacity="0.25" cx="11.2244" cy="4.77559" r="1.44" fill="#FAF9FB"/>
+<circle id="Dot 3" opacity="0.25" cx="12.56" cy="8" r="1.44" fill="#FAF9FB"/>
+<circle id="Dot 4" opacity="0.3" cx="11.2244" cy="11.2244" r="1.44" fill="#FAF9FB"/>
+<circle id="Dot 5" opacity="0.35" cx="8" cy="12.56" r="1.44" fill="#FAF9FB"/>
+<circle id="Dot 6" opacity="0.45" cx="4.77559" cy="11.2244" r="1.44" fill="#FAF9FB"/>
+<circle id="Dot 7" opacity="0.6" cx="3.44" cy="8" r="1.44" fill="#FAF9FB"/>
+<circle id="Dot 8" opacity="0.8" cx="4.77559" cy="4.77559" r="1.44" fill="#FAF9FB"/>
+</g>
+</svg>

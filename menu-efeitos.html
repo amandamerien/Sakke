@@ -156,6 +156,25 @@
   .g-points h3 { font: 500 21px/1.25 "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; color: #fff; }
   .g-points p { margin-top: 6px; max-width: 34em; font: 400 15px/1.42 "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; color: var(--ink-2g); }
 
+
+  /* ---------- Fluxo de login ---------- */
+  .flow { grid-column: 1 / -1; margin-top: 48px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .flow-steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  .flow-step {
+    display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 10px;
+    font-size: 14px; letter-spacing: -0.01em; color: var(--ink-3); transition: background .2s, color .2s;
+  }
+  .flow-step:hover { background: rgba(255,255,255,.05); color: var(--ink); }
+  .flow-step.on { background: rgba(255,255,255,.08); color: var(--ink); font-weight: 500; }
+  .flow-num { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-sub); }
+  .flow-arrow { color: var(--ink-sub); font-size: 13px; }
+  .flow-stage {
+    position: relative; width: min(100%, 1100px); aspect-ratio: 1440 / 1024; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line-g); background: #121113;
+  }
+  .flow-stage iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 1024px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .flow-open { font-size: 14px; color: var(--ink-2); }
+  .flow-open:hover { color: var(--ink); }
   .pager { display: grid; grid-template-columns: 1fr 1fr; }
   .pager-tile { min-height: 136px; padding: 28px 40px; background: #1f1f1f; }
   .pager-next {
@@ -394,6 +413,16 @@
             <li><span class="g-num">02</span><div><h3>Clareza na operação</h3><p>Organize a informação para que etapas, responsabilidades e condições sejam fáceis de encontrar.</p></div></li>
             <li><span class="g-num">03</span><div><h3>Proximidade para avançar</h3><p>Antecipe dúvidas e indique próximos passos de forma direta.</p></div></li>
           </ol>
+        </div>
+      </div>
+
+      <div class="g-grid g-row" id="login-flow">
+        <h2 class="g-label">Login</h2>
+        <div class="g-body"><p>Fluxo de acesso à plataforma, do formulário vazio até o carregamento. Escolha uma etapa para ver a tela; a tela aberta é interativa.</p></div>
+        <div class="flow">
+          <div class="flow-steps" role="group" aria-label="Etapas do login"><button type="button" class="flow-step on" data-estado="login" aria-pressed="true"><span class="flow-num">01</span>Login</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="email" aria-pressed="false"><span class="flow-num">02</span>E-mail</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="email-senha" aria-pressed="false"><span class="flow-num">03</span>E-mail &amp; Senha</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="ver-senha" aria-pressed="false"><span class="flow-num">04</span>Visualizar senha</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="loading" aria-pressed="false"><span class="flow-num">05</span>Loading</button></div>
+          <div class="flow-stage"><iframe title="Tela de login" src="exemplo-login.html?estado=login&amp;demo=1" loading="lazy" tabindex="-1"></iframe></div>
+          <a class="flow-open" href="exemplo-login.html" target="_blank" rel="noopener">Abrir tela de login ↗</a>
         </div>
       </div>
     </div>
@@ -988,11 +1017,12 @@ const NAV_ICON = {
   list: '<path d="M9 6h12"/><path d="M9 12h12"/><path d="M9 18h12"/><path d="m3 6 1.2 1.2L6.5 5"/><path d="m3 12 1.2 1.2 2.3-2.2"/><path d="m3 18 1.2 1.2 2.3-2.2"/>',
   spark: '<path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m5.6 5.6 2.8 2.8"/><path d="m15.6 15.6 2.8 2.8"/><path d="m18.4 5.6-2.8 2.8"/><path d="m8.4 15.6-2.8 2.8"/>',
   dots: '<circle cx="6" cy="6" r="1.4"/><circle cx="12" cy="6" r="1.4"/><circle cx="18" cy="6" r="1.4"/><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/><circle cx="6" cy="18" r="1.4"/><circle cx="12" cy="18" r="1.4"/><circle cx="18" cy="18" r="1.4"/>',
+  lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 15v1.5"/>',
   screen: '<rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 20h8"/><path d="M12 17v3"/>',
 };
 const navIcon = k => '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICON[k] + "</svg>";
 // Menu lateral: Introdução (conteúdo do Brand Guide)
-const INTRO = [["overview", "Sobre o projeto", "info"], ["who-we-are", "Quem somos", "people"], ["what-we-stand-for", "Nossos princípios", "list"]];
+const INTRO = [["overview", "Sobre o projeto", "info"], ["who-we-are", "Quem somos", "people"], ["what-we-stand-for", "Nossos princípios", "list"], ["login-flow", "Login", "lock"]];
 const introGroup = document.createElement("div");
 introGroup.className = "group open";
 introGroup.innerHTML = '<div class="sub"><div>' +
@@ -1469,6 +1499,17 @@ links.forEach(a => a.addEventListener("click", () => mobile() && document.body.c
   const code = document.getElementById("src-text-scramble").textContent.replace(/^export\s+/m, "");
   const mountTextScramble = new Function(code + "\nreturn mountTextScramble;")();
   mountTextScramble(document.querySelector(".cover-title"), { text: "User Interface", duration: 1400 });
+})();
+
+/* Fluxo de login: etapas e tela escalada no centro */
+(() => {
+  const stage = document.querySelector(".flow-stage"), frame = stage.querySelector("iframe");
+  const fit = () => { frame.style.transform = "scale(" + stage.clientWidth / 1440 + ")"; };
+  new ResizeObserver(fit).observe(stage); fit();
+  document.querySelectorAll(".flow-step").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".flow-step").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+    frame.src = "exemplo-login.html?estado=" + b.dataset.estado + "&demo=1";
+  }));
 })();
 
 /* Ao entrar, a página abre sempre na capa */

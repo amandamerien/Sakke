@@ -239,13 +239,13 @@ form.querySelectorAll(".toggle-pass").forEach((b) => b.addEventListener("click",
 }));
 
 /* Fluxo "Acesso → Cadastro": etapas usadas no menu
-   cadastro → preenchido → ver-senha → loading → (tela de código) */
+   cadastro → ver-senha → loading → (tela de código) */
 const PAGINA_CODIGO = "exemplo-cadastro-codigo.html";
 const filled = () => [...form.querySelectorAll("input")].every((i) => i.value.trim());
 function report() {
   if (window.parent === window) return;
   const estado = submit.classList.contains("is-loading") ? "loading"
-    : filled() ? (form.querySelector('input[name^="senha"][type="text"]') ? "ver-senha" : "preenchido")
+    : filled() && form.querySelector('input[name^="senha"][type="text"]') ? "ver-senha"
     : "cadastro"; // enquanto preenche, continua na etapa 01
   window.parent.postMessage({ sekkeFlow: estado }, "*");
 }

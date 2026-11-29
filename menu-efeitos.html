@@ -1069,6 +1069,8 @@ function showView(id) {
   if (!id) introLinks.forEach(a => { if (FLOW_IDS.includes(a.getAttribute("href").slice(1))) a.classList.remove("current"); });
   if (id) {
     window.scrollTo(0, 0);
+    // num fluxo, só o item do fluxo fica marcado (efeitos e ferramentas desmarcam)
+    document.querySelectorAll(".sidebar a.current").forEach(a => { if (!introLinks.includes(a)) a.classList.remove("current"); });
     introLinks.forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#" + id));
     document.getElementById(id).querySelectorAll(".flow").forEach(flow => {
       const f = flow.querySelector(".flow-stage iframe"), st = f.parentElement;

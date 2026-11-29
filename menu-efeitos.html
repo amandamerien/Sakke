@@ -195,6 +195,46 @@
     section.effect, .crumb { padding-left: 20px; padding-right: 20px; }
     .crumb { padding-left: 56px; }
   }
+
+  /* ---------- Ferramenta: Retícula (imagem → dither → vetor) ---------- */
+  section.tool { padding: 48px 40px 80px; border-top: 1px solid var(--line); scroll-margin-top: 40px; max-width: 1240px; }
+  .dt { display: grid; grid-template-columns: 300px 1fr; gap: 20px; margin-top: 28px; align-items: start; }
+  .dt-panel { display: flex; flex-direction: column; gap: 22px; }
+  .dt-drop {
+    border: 1px dashed var(--line-2); border-radius: 12px; padding: 22px 14px; text-align: center;
+    font-size: 13px; color: var(--ink-3); cursor: pointer; transition: border-color .2s, background .2s;
+  }
+  .dt-drop:hover, .dt-drop.over { border-color: var(--ink-2); background: rgba(255,255,255,.03); color: var(--ink); }
+  .dt-drop b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
+  .dt-label { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-sub); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .dt-label output { color: var(--ink-2); }
+  .dt-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dt-seg button {
+    height: 34px; border-radius: 8px; border: 1px solid var(--line-2); font-size: 12.5px; color: var(--ink-2);
+    text-align: left; padding: 0 10px; transition: background .15s, color .15s, border-color .15s;
+  }
+  .dt-seg button:hover { color: var(--ink); border-color: var(--ink-sub); }
+  .dt-seg button[aria-pressed="true"] { background: var(--ink); color: #000; border-color: var(--ink); font-weight: 500; }
+  .dt input[type=range] { width: 100%; accent-color: #faf9fb; }
+  .dt-colors { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 13px; color: var(--ink-2); }
+  .dt-colors label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .dt-colors input[type=color] { width: 30px; height: 24px; border: 1px solid var(--line-2); border-radius: 6px; background: none; padding: 0; cursor: pointer; }
+  .dt-colors input[type=checkbox] { accent-color: #faf9fb; }
+  .dt-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dt-presets button { font-size: 12px; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 99px; padding: 4px 10px; }
+  .dt-presets button:hover { color: var(--ink); border-color: var(--ink-sub); }
+  .dt-out { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 70px; }
+  .dt-stage {
+    border: 1px solid var(--line); border-radius: 14px; min-height: 420px; display: grid; place-items: center; overflow: hidden;
+    background-color: #0e0e0e;
+    background-image: linear-gradient(45deg, #161616 25%, transparent 25%, transparent 75%, #161616 75%), linear-gradient(45deg, #161616 25%, transparent 25%, transparent 75%, #161616 75%);
+    background-size: 16px 16px; background-position: 0 0, 8px 8px;
+  }
+  .dt-stage canvas { display: block; max-width: 100%; max-height: 70vh; image-rendering: auto; }
+  .dt-info { font: 12px var(--mono); color: var(--ink-sub); text-align: center; }
+  .dt-out .actions { margin-top: 0; }
+  @media (max-width: 960px) { .dt { grid-template-columns: 1fr; } .dt-out { position: static; } }
+  @media (max-width: 800px) { section.tool { padding-left: 20px; padding-right: 20px; } }
 </style>
 </head>
 <body>
@@ -799,6 +839,321 @@ const mobile = () => matchMedia("(max-width: 800px)").matches;
 document.getElementById("hide").onclick = () => document.body.classList[mobile() ? "remove" : "add"](mobile() ? "mobile-open" : "collapsed");
 document.getElementById("show").onclick = () => document.body.classList[mobile() ? "add" : "remove"](mobile() ? "mobile-open" : "collapsed");
 links.forEach(a => a.addEventListener("click", () => mobile() && document.body.classList.remove("mobile-open")));
+</script>
+<script>
+/* =====================================================================
+   FERRAMENTA: RETÍCULA — imagem → dither → vetor (SVG / EPS)
+   Mesmo fluxo do guia da marca: Bayer 8×8 + pontos circulares.
+   ===================================================================== */
+(() => {
+  const ALGOS = [
+    ["floyd", "Floyd–Steinberg"], ["atkinson", "Atkinson"],
+    ["bayer4", "Bayer 4×4"], ["bayer8", "Bayer 8×8"], ["threshold", "Threshold"],
+  ];
+  const SHAPES = [
+    ["squares", "■ Quadrados"], ["circles", "● Círculos"], ["dots", "· Pontos"],
+    ["lines", "／ Linhas"], ["crosses", "✕ Cruzes"],
+  ];
+  // Padrão Sekke (guia da marca, seção Textura)
+  const SEKKE = { algo: "bayer8", shape: "circles", size: 100, res: 160, threshold: 128, contrast: 0,
+                  ink: "#faf9fb", paper: "#121113", invert: true, transparent: false };
+  const st = { ...SEKKE };
+  let img = null, imgName = "sekke-textura", grid = null, cols = 0, rows = 0;
+
+  /* ---------- Interface ---------- */
+  const nav = document.getElementById("nav");
+  const navGroup = document.createElement("div");
+  navGroup.className = "group open";
+  navGroup.innerHTML = '<button class="group-link">Ferramentas' +
+    '<svg class="chev" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '</button><div class="sub"><div><a href="#reticula" data-name="Retícula">Retícula</a></div></div>';
+  navGroup.querySelector(".group-link").onclick = () => navGroup.classList.toggle("open");
+  nav.appendChild(navGroup);
+  const myLink = navGroup.querySelector("a");
+
+  const seg = (key, items) => '<div class="dt-seg" data-key="' + key + '">' +
+    items.map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (st[key] === v) + '">' + l + "</button>").join("") + "</div>";
+  const range = (key, label, min, max, unit) =>
+    '<div><div class="dt-label"><span>' + label + '</span><output data-out="' + key + '"></output></div>' +
+    '<input type="range" data-key="' + key + '" min="' + min + '" max="' + max + '" value="' + st[key] + '" data-unit="' + (unit || "") + '"></div>';
+
+  const sec = document.createElement("section");
+  sec.className = "tool"; sec.id = "reticula";
+  sec.innerHTML =
+    '<div class="eff-head"><h1>Retícula</h1><p>Transforme qualquer imagem em retícula vetorial. Já abre no padrão da Sekke (Bayer 8×8, pontos circulares); ajuste resolução e contraste até o assunto ficar legível e baixe em SVG ou EPS.</p>' +
+    '<div class="tags"><span class="tag">Imagem → vetor</span><span class="tag">SVG</span><span class="tag">EPS</span><span class="tag">Sistema gráfico</span></div></div>' +
+    '<div class="dt">' +
+      '<div class="dt-panel">' +
+        '<label class="dt-drop" id="dt-drop"><b>Solte uma imagem ou clique</b><span id="dt-name">Usando a textura Sekke de exemplo</span>' +
+          '<input type="file" accept="image/*" id="dt-file" hidden></label>' +
+        '<div><div class="dt-label"><span>Predefinição</span></div><div class="dt-presets">' +
+          '<button type="button" data-preset="sekke">Sekke escuro</button><button type="button" data-preset="claro">Sekke claro</button><button type="button" data-preset="lilac">Lilac</button></div></div>' +
+        '<div><div class="dt-label"><span>Algoritmo</span></div>' + seg("algo", ALGOS) + "</div>" +
+        '<div><div class="dt-label"><span>Forma</span></div>' + seg("shape", SHAPES) + "</div>" +
+        range("size", "Tamanho da forma", 20, 150, "%") +
+        range("res", "Resolução", 32, 600, "px") +
+        range("threshold", "Limite", 0, 255) +
+        range("contrast", "Contraste", -100, 100) +
+        '<div class="dt-colors">' +
+          '<label><input type="color" data-key="ink"> Tinta</label>' +
+          '<label><input type="color" data-key="paper"> Papel</label>' +
+          '<label><input type="checkbox" data-key="invert"> Inverter</label>' +
+          '<label><input type="checkbox" data-key="transparent"> Fundo transparente</label>' +
+        "</div>" +
+      "</div>" +
+      '<div class="dt-out">' +
+        '<div class="dt-stage"><canvas id="dt-canvas"></canvas></div>' +
+        '<div class="dt-info" id="dt-info"></div>' +
+        '<div class="actions">' +
+          '<button class="btn ghost" id="dt-copy">' + ICON.copy + "Copiar SVG</button>" +
+          '<button class="btn ghost" id="dt-png">Baixar PNG</button>' +
+          '<button class="btn ghost" id="dt-eps">Baixar EPS</button>' +
+          '<div class="split"><button class="btn primary" id="dt-svg" style="border-radius:10px">' +
+            '<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2v9m0 0L4.5 7.5M8 11l3.5-3.5M2.5 14h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Baixar SVG</button></div>' +
+        "</div>" +
+      "</div>" +
+    "</div>";
+  document.getElementById("main").appendChild(sec);
+
+  const $ = s => sec.querySelector(s);
+  const canvas = $("#dt-canvas"), ctx = canvas.getContext("2d");
+
+  function syncControls() {
+    sec.querySelectorAll(".dt-seg").forEach(g => g.querySelectorAll("button").forEach(b =>
+      b.setAttribute("aria-pressed", String(st[g.dataset.key] === b.dataset.v))));
+    sec.querySelectorAll("input[data-key]").forEach(i => {
+      if (i.type === "checkbox") i.checked = st[i.dataset.key];
+      else i.value = st[i.dataset.key];
+    });
+    sec.querySelectorAll("output[data-out]").forEach(o => {
+      const i = sec.querySelector('input[data-key="' + o.dataset.out + '"]');
+      o.textContent = st[o.dataset.out] + (i.dataset.unit || "");
+    });
+  }
+
+  sec.querySelectorAll(".dt-seg").forEach(g => g.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    st[g.dataset.key] = b.dataset.v; syncControls(); schedule(g.dataset.key === "shape" ? "draw" : "dither");
+  });
+  sec.querySelectorAll("input[data-key]").forEach(i => i.addEventListener("input", () => {
+    const k = i.dataset.key;
+    st[k] = i.type === "checkbox" ? i.checked : i.type === "range" ? +i.value : i.value;
+    syncControls();
+    schedule(["ink", "paper", "transparent", "size"].includes(k) ? "draw" : "dither");
+  }));
+  const PRESETS = {
+    sekke: { ...SEKKE },
+    claro: { ...SEKKE, ink: "#211f26", paper: "#faf9fb", invert: false },
+    lilac: { ...SEKKE, ink: "#be93e4", paper: "#151416" },
+  };
+  sec.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
+    Object.assign(st, PRESETS[b.dataset.preset], { res: st.res, threshold: st.threshold, contrast: st.contrast });
+    syncControls(); schedule("dither");
+  });
+
+  /* ---------- Entrada da imagem ---------- */
+  const drop = $("#dt-drop"), file = $("#dt-file");
+  function loadFile(f) {
+    if (!f || !f.type.startsWith("image/")) return;
+    const r = new FileReader();
+    r.onload = () => loadSrc(r.result, f.name.replace(/\.[^.]+$/, ""));
+    r.readAsDataURL(f);
+  }
+  function loadSrc(src, name) {
+    const im = new Image();
+    im.onload = () => { img = im; imgName = name || "imagem"; $("#dt-name").textContent = name ? name : "Usando a textura Sekke de exemplo"; schedule("dither"); };
+    im.src = src;
+  }
+  file.onchange = () => loadFile(file.files[0]);
+  ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => loadFile(e.dataTransfer.files[0]));
+  window.addEventListener("paste", e => {
+    const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith("image/"));
+    if (it) loadFile(it.getAsFile());
+  });
+
+  /* ---------- Dithering ---------- */
+  const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const BAYER8 = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,
+                  3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+
+  function dither() {
+    if (!img) return;
+    cols = st.res; rows = Math.max(1, Math.round(st.res * img.naturalHeight / img.naturalWidth));
+    const off = document.createElement("canvas"); off.width = cols; off.height = rows;
+    const o = off.getContext("2d", { willReadFrequently: true });
+    o.fillStyle = "#fff"; o.fillRect(0, 0, cols, rows);   // transparência vira branco
+    o.drawImage(img, 0, 0, cols, rows);
+    const px = o.getImageData(0, 0, cols, rows).data;
+    const n = cols * rows, lum = new Float32Array(n);
+    const c = st.contrast * 2.55, f = (259 * (c + 255)) / (255 * (259 - c));
+    for (let i = 0; i < n; i++) {
+      let v = 0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2];
+      v = f * (v - 128) + 128;
+      lum[i] = v < 0 ? 0 : v > 255 ? 255 : v;
+    }
+    grid = new Uint8Array(n); // 1 = desenha forma (tinta)
+    const T = st.threshold, a = st.algo;
+    if (a === "threshold") {
+      for (let i = 0; i < n; i++) grid[i] = lum[i] < T ? 1 : 0;
+    } else if (a === "bayer4" || a === "bayer8") {
+      const m = a === "bayer4" ? BAYER4 : BAYER8, s = a === "bayer4" ? 4 : 8, ss = s * s;
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const t = ((m[(y % s) * s + (x % s)] + 0.5) / ss) * 255 + (T - 128);
+        grid[y * cols + x] = lum[y * cols + x] < t ? 1 : 0;
+      }
+    } else {
+      const e = Float32Array.from(lum);
+      const K = a === "floyd"
+        ? [[1, 0, 7 / 16], [-1, 1, 3 / 16], [0, 1, 5 / 16], [1, 1, 1 / 16]]
+        : [[1, 0, 1 / 8], [2, 0, 1 / 8], [-1, 1, 1 / 8], [0, 1, 1 / 8], [1, 1, 1 / 8], [0, 2, 1 / 8]];
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const i = y * cols + x, old = e[i], nv = old < T ? 0 : 255;
+        grid[i] = nv === 0 ? 1 : 0;
+        const err = old - nv;
+        for (const [dx, dy, w] of K) {
+          const xx = x + dx, yy = y + dy;
+          if (xx >= 0 && xx < cols && yy < rows) e[yy * cols + xx] += err * w;
+        }
+      }
+    }
+    if (st.invert) for (let i = 0; i < n; i++) grid[i] ^= 1;
+  }
+
+  /* ---------- Formas (mesma geometria no canvas, SVG e EPS) ---------- */
+  // Cada célula mede 1 unidade; s = fator do tamanho da forma
+  function each(fn) {
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (grid[y * cols + x]) fn(x, y);
+  }
+  const k = () => st.size / 100;
+  const isStroke = () => st.shape === "lines" || st.shape === "crosses";
+  const strokeW = () => 0.22 * k();
+  const fmt = v => +v.toFixed(3);
+
+  function draw() {
+    if (!grid) return;
+    const stage = canvas.parentElement;
+    const maxW = Math.max(200, stage.clientWidth - 2), maxH = Math.max(300, window.innerHeight * 0.7);
+    const cell = Math.max(0.5, Math.min(maxW / cols, maxH / rows));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(cols * cell * dpr); canvas.height = Math.round(rows * cell * dpr);
+    canvas.style.width = cols * cell + "px"; canvas.style.height = rows * cell + "px";
+    ctx.setTransform(cell * dpr, 0, 0, cell * dpr, 0, 0);
+    ctx.clearRect(0, 0, cols, rows);
+    if (!st.transparent) { ctx.fillStyle = st.paper; ctx.fillRect(0, 0, cols, rows); }
+    ctx.fillStyle = st.ink; ctx.strokeStyle = st.ink;
+    const s = k();
+    ctx.beginPath();
+    if (st.shape === "squares") each((x, y) => ctx.rect(x + 0.5 - s / 2, y + 0.5 - s / 2, s, s));
+    else if (st.shape === "circles" || st.shape === "dots") {
+      const r = (st.shape === "circles" ? 0.5 : 0.25) * s;
+      each((x, y) => { ctx.moveTo(x + 0.5 + r, y + 0.5); ctx.arc(x + 0.5, y + 0.5, r, 0, Math.PI * 2); });
+    } else {
+      const h = s / 2;
+      each((x, y) => {
+        ctx.moveTo(x + 0.5 - h, y + 0.5 + h); ctx.lineTo(x + 0.5 + h, y + 0.5 - h);
+        if (st.shape === "crosses") { ctx.moveTo(x + 0.5 - h, y + 0.5 - h); ctx.lineTo(x + 0.5 + h, y + 0.5 + h); }
+      });
+    }
+    if (isStroke()) { ctx.lineWidth = strokeW(); ctx.lineCap = "round"; ctx.stroke(); } else ctx.fill();
+    let count = 0; for (let i = 0; i < grid.length; i++) count += grid[i];
+    $("#dt-info").textContent = cols + " × " + rows + " células · " + count.toLocaleString("pt-BR") + " formas";
+  }
+
+  function toSVG() {
+    const s = k(), parts = [];
+    if (st.shape === "squares") each((x, y) => parts.push("M" + fmt(x + 0.5 - s / 2) + " " + fmt(y + 0.5 - s / 2) + "h" + fmt(s) + "v" + fmt(s) + "h" + fmt(-s) + "z"));
+    else if (st.shape === "circles" || st.shape === "dots") {
+      const r = fmt((st.shape === "circles" ? 0.5 : 0.25) * s);
+      each((x, y) => parts.push("M" + fmt(x + 0.5 - r) + " " + fmt(y + 0.5) + "a" + r + " " + r + " 0 1 0 " + fmt(2 * r) + " 0a" + r + " " + r + " 0 1 0 " + fmt(-2 * r) + " 0"));
+    } else {
+      const h = s / 2;
+      each((x, y) => {
+        parts.push("M" + fmt(x + 0.5 - h) + " " + fmt(y + 0.5 + h) + "L" + fmt(x + 0.5 + h) + " " + fmt(y + 0.5 - h));
+        if (st.shape === "crosses") parts.push("M" + fmt(x + 0.5 - h) + " " + fmt(y + 0.5 - h) + "L" + fmt(x + 0.5 + h) + " " + fmt(y + 0.5 + h));
+      });
+    }
+    const paint = isStroke()
+      ? 'fill="none" stroke="' + st.ink + '" stroke-width="' + fmt(strokeW()) + '" stroke-linecap="round"'
+      : 'fill="' + st.ink + '"';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + cols + " " + rows + '" width="' + cols * 10 + '" height="' + rows * 10 + '">\n' +
+      (st.transparent ? "" : '<rect width="' + cols + '" height="' + rows + '" fill="' + st.paper + '"/>\n') +
+      '<path ' + paint + ' d="' + parts.join("") + '"/>\n</svg>\n';
+  }
+
+  function toEPS() {
+    const U = 4; // pontos por célula
+    const W = cols * U, H = rows * U, s = k();
+    const rgb = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(4)).join(" ");
+    const L = ["%!PS-Adobe-3.0 EPSF-3.0", "%%BoundingBox: 0 0 " + W + " " + H, "%%Creator: Sekke Retícula", "%%EndComments",
+      "/c { 0 360 arc closepath fill } bind def", "/r { rectfill } bind def",
+      "/l { moveto lineto stroke } bind def",
+      U + " " + U + " scale"];
+    if (!st.transparent) L.push(rgb(st.paper) + " setrgbcolor 0 0 " + cols + " " + rows + " rectfill");
+    L.push(rgb(st.ink) + " setrgbcolor");
+    const Y = y => rows - y; // EPS tem o eixo Y para cima
+    if (st.shape === "squares") each((x, y) => L.push(fmt(x + 0.5 - s / 2) + " " + fmt(Y(y + 0.5 + s / 2)) + " " + fmt(s) + " " + fmt(s) + " r"));
+    else if (st.shape === "circles" || st.shape === "dots") {
+      const r = fmt((st.shape === "circles" ? 0.5 : 0.25) * s);
+      each((x, y) => L.push(fmt(x + 0.5) + " " + fmt(Y(y + 0.5)) + " " + r + " c"));
+    } else {
+      L.push(fmt(strokeW()) + " setlinewidth 1 setlinecap");
+      const h = s / 2;
+      each((x, y) => {
+        L.push(fmt(x + 0.5 + h) + " " + fmt(Y(y + 0.5 - h)) + " " + fmt(x + 0.5 - h) + " " + fmt(Y(y + 0.5 + h)) + " l");
+        if (st.shape === "crosses") L.push(fmt(x + 0.5 + h) + " " + fmt(Y(y + 0.5 + h)) + " " + fmt(x + 0.5 - h) + " " + fmt(Y(y + 0.5 - h)) + " l");
+      });
+    }
+    L.push("showpage", "%%EOF");
+    return L.join("\n") + "\n";
+  }
+
+  function download(name, blob) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  const base = () => imgName + "-reticula";
+  $("#dt-svg").onclick = () => grid && download(base() + ".svg", new Blob([toSVG()], { type: "image/svg+xml" }));
+  $("#dt-eps").onclick = () => grid && download(base() + ".eps", new Blob([toEPS()], { type: "application/postscript" }));
+  $("#dt-png").onclick = () => grid && canvas.toBlob(b => download(base() + ".png", b), "image/png");
+  $("#dt-copy").onclick = () => grid && copy(toSVG(), "SVG copiado");
+
+  /* ---------- Render agendado ---------- */
+  let pending = null, raf = 0;
+  function schedule(kind) {
+    pending = pending === "dither" ? "dither" : kind;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { if (pending === "dither") dither(); draw(); pending = null; });
+  }
+  new ResizeObserver(() => schedule("draw")).observe(canvas.parentElement);
+
+  syncControls();
+  if (typeof TEXTURA_SEKKE_PREVIEW === "string") loadSrc(TEXTURA_SEKKE_PREVIEW, "");
+
+  /* ---------- Menu: item ativo, busca e crumb ---------- */
+  const crumbB = document.getElementById("crumb-name");
+  const crumbGroup = crumbB.previousSibling;
+  const effLinks = () => [...nav.querySelectorAll(".group:not(:last-child) .sub a")];
+  new IntersectionObserver(es => es.forEach(x => {
+    if (!x.isIntersecting) return;
+    const tool = x.target === sec;
+    myLink.classList.toggle("current", tool);
+    if (tool) { effLinks().forEach(a => a.classList.remove("current")); crumbB.textContent = "Retícula"; }
+    crumbGroup.textContent = tool ? "Ferramentas / " : "Efeitos / ";
+  }), { rootMargin: "-40% 0px -55% 0px" }).observe(sec);
+  document.querySelectorAll("section.effect").forEach(s => new IntersectionObserver(es => {
+    if (es[0].isIntersecting) { myLink.classList.remove("current"); crumbGroup.textContent = "Efeitos / "; }
+  }, { rootMargin: "-40% 0px -55% 0px" }).observe(s));
+  const search = document.getElementById("search");
+  search.addEventListener("input", () => {
+    const q = search.value.trim().toLowerCase();
+    myLink.hidden = q && !"retícula reticula dither ferramenta".includes(q);
+  });
+  myLink.addEventListener("click", () => matchMedia("(max-width: 800px)").matches && document.body.classList.remove("mobile-open"));
+})();
 </script>
 </body>
 </html>

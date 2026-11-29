@@ -127,6 +127,8 @@
   .switch.single .link-hover { color: var(--texto-secundario); }
   .switch.single .link-hover:hover { color: var(--texto-primario); text-decoration: none; }
 </style>
+<script src="assets/demo-cursor.js"></script>
+<script src="assets/flow-voltar.js" data-flow="esqueci-senha"></script>
 </head>
 <body>
 <div class="page">
@@ -368,6 +370,17 @@ if (estado === "email") {
   submit.style.background = "var(--acao-hover)"; // no Figma o cursor está sobre o botão
 }
 if (estado === "enviado") showSent(true);
+
+/* Etapa 01 dentro do menu: um cursor clica no e-mail, digita e clica em
+   "Enviar link"; a tela passa para "Link enviado". As etapas do menu acompanham. */
+if ((!estado || estado === "esqueci") && window.DemoCursor && DemoCursor.enabled()) (async () => {
+  const c = DemoCursor();
+  await c.show();
+  await c.moveTo(email); await c.click(email); await c.type(email, "amanda@sekke.com");
+  await c.moveTo(submit); await c.click(submit);
+  await c.wait(1600);
+  await c.hide();
+})();
 </script>
 </body>
 </html>

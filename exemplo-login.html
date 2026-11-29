@@ -122,6 +122,8 @@
     .card { padding: 32px 24px; }
   }
 </style>
+<script src="assets/demo-cursor.js"></script>
+<script src="assets/flow-voltar.js" data-flow="login"></script>
 </head>
 <body>
 <div class="page">
@@ -382,6 +384,20 @@ if (estado && estado !== "login") {
   // no Figma o cursor está sobre o botão nesses estados
   if (estado === "email-senha" || estado === "ver-senha") submit.style.background = "var(--acao-hover)";
 }
+
+/* Etapa 01 dentro do menu: um cursor clica no e-mail, digita, vai para a senha,
+   mostra a senha e clica em "Acessar plataforma". As etapas do menu acompanham. */
+if ((!estado || estado === "login") && window.DemoCursor && DemoCursor.enabled()) (async () => {
+  const c = DemoCursor();
+  await c.show();
+  await c.moveTo(email); await c.click(email); await c.type(email, "amanda@sekke.com");
+  await c.moveTo(senha); await c.click(senha); await c.type(senha, "ug2428724");
+  await c.moveTo(toggle, "center"); await c.click(toggle);
+  await c.wait(700);
+  await c.moveTo(submit); await c.click(submit);
+  await c.wait(900);
+  await c.hide();
+})();
 </script>
 </body>
 </html>

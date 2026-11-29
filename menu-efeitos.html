@@ -487,6 +487,148 @@ export function mountTextScramble(el, options = {}) {
 }
 </script>
 
+<script type="text/plain" id="src-textura-ascii">
+/**
+ * Textura ASCII — a textura pontilhada da Sekke redesenhada ao vivo.
+ * Cada célula lê o brilho médio da imagem e vira um dígito hexadecimal
+ * (0–F) ou, no modo "dots", um ponto da retícula (Bayer 4×4).
+ * Uma onda diagonal e uma leve cintilação animam a textura; o cursor
+ * acende os caracteres por perto.
+ *
+ * @param {HTMLElement} el       Container do efeito
+ * @param {Object}      options
+ * @param {string}  options.src        Imagem de origem (padrão "assets/sekke-textura.webp")
+ * @param {string}  options.mode       "ascii" (dígitos 0–F) ou "dots" (pontos) (padrão "ascii")
+ * @param {number}  options.cell       Tamanho da célula em px (padrão 14 em ascii, 8 em dots)
+ * @param {number}  options.speed      Velocidade da animação (padrão 1)
+ * @param {string}  options.background Cor do fundo (padrão "#121113")
+ * @param {number[]} options.color     Cor dos caracteres em RGB (padrão [250,249,251])
+ * @param {number[]} options.accent    Cor de destaque em RGB (padrão Lilac [190,147,228])
+ * @param {number}  options.accentRate Fração de caracteres em destaque (padrão 0.012)
+ * @param {number}  options.radius     Raio de luz do cursor em px (padrão 140)
+ * @returns {Function} destroy — remove o efeito e os listeners
+ */
+export function mountTexturaAscii(el, options = {}) {
+  const o = {
+    src: "assets/sekke-textura.webp", mode: "ascii", speed: 1, background: "#121113",
+    color: [250, 249, 251], accent: [190, 147, 228], accentRate: 0.012, radius: 140, ...options,
+  };
+  if (!o.cell) o.cell = o.mode === "dots" ? 8 : 14;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+  el.appendChild(canvas);
+
+  const CH = "0123456789ABCDEF";
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((b) => 0.04 + ((b + 0.5) / 16) * 0.9);
+  const img = new Image();
+  img.src = o.src;
+
+  let w = 0, h = 0, cols = 0, rows = 0, dpr = 1, raf = 0, ready = false;
+  let lum = new Float32Array(0), seed = new Float32Array(0);
+  let mx = -1e4, my = -1e4, sx = -1e4, sy = -1e4;
+
+  function build() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = el.clientWidth; h = el.clientHeight;
+    if (!w || !h || !img.naturalWidth) return;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    cols = Math.ceil(w / o.cell); rows = Math.ceil(h / o.cell);
+
+    // amostra a imagem com "object-fit: cover", 1 px por célula
+    const s = document.createElement("canvas");
+    s.width = cols; s.height = rows;
+    const sc = s.getContext("2d", { willReadFrequently: true });
+    sc.imageSmoothingEnabled = true; sc.imageSmoothingQuality = "high";
+    const ir = img.width / img.height, cr = w / h;
+    let sw = img.width, sh = img.height, sx0 = 0, sy0 = 0;
+    if (ir > cr) { sw = img.height * cr; sx0 = (img.width - sw) / 2; }
+    else { sh = img.width / cr; sy0 = (img.height - sh) / 2; }
+    sc.drawImage(img, sx0, sy0, sw, sh, 0, 0, cols, rows);
+    const d = sc.getImageData(0, 0, cols, rows).data;
+
+    lum = new Float32Array(cols * rows); seed = new Float32Array(cols * rows);
+    for (let i = 0; i < cols * rows; i++) {
+      const v = (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) / 255;
+      lum[i] = Math.max(0, v - 0.07);
+      seed[i] = Math.random();
+    }
+    // normaliza pelo percentil 97 para usar toda a escala
+    const sorted = Array.from(lum).filter((v) => v > 0.01).sort((a, b) => a - b);
+    const peak = sorted.length ? sorted[Math.floor(sorted.length * 0.97)] : 1;
+    for (let i = 0; i < lum.length; i++) lum[i] = Math.min(1, Math.pow(lum[i] / peak, 0.85));
+    ready = true;
+  }
+
+  function draw(now) {
+    raf = requestAnimationFrame(draw);
+    if (!ready) return;
+    const t = (reduce ? 0 : now * 0.001) * o.speed;
+    sx += (mx - sx) * 0.1; sy += (my - sy) * 0.1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = o.background; ctx.fillRect(0, 0, w, h);
+    ctx.font = "500 " + Math.round(o.cell * 0.78) + 'px "Geist Mono", ui-monospace, Menlo, monospace';
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const k = 14 / o.cell, rr = o.radius * o.radius;
+
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = y * cols + x;
+        const base = lum[i];
+        const px = x * o.cell + o.cell / 2, py = y * o.cell + o.cell / 2;
+        const wave = 0.5 + 0.5 * Math.sin((x * 0.09 - y * 0.06) / k - t * 1.6);
+        const flick = 0.5 + 0.5 * Math.sin(t * (2 + seed[i] * 4) + seed[i] * 40);
+        let v = base * (0.55 + 0.45 * wave) + (flick - 0.5) * 0.12 * (base > 0.02 ? 1 : 0.25);
+        const dx = px - sx, dy = py - sy, dd = dx * dx + dy * dy;
+        if (dd < rr) v += (1 - dd / rr) * 0.35;
+        const isAccent = seed[i] < o.accentRate && v > 0.25;
+        const c = isAccent ? o.accent : o.color;
+
+        if (o.mode === "dots") {
+          if (v <= BAYER[(y & 3) * 4 + (x & 3)]) continue;
+          ctx.fillStyle = "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+          ctx.beginPath();
+          ctx.arc(px, py, o.cell * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          continue;
+        }
+        if (v < 0.02) {
+          ctx.fillStyle = "rgba(124,122,133,0.07)";
+          ctx.fillText("0", px, py);
+          continue;
+        }
+        v = Math.min(1, v);
+        ctx.fillStyle = "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (isAccent ? 0.95 : 0.12 + v * 0.88) + ")";
+        ctx.fillText(CH[Math.min(15, Math.floor(v * 16))], px, py);
+      }
+    }
+  }
+
+  function onMove(e) {
+    const b = el.getBoundingClientRect();
+    mx = e.clientX - b.left; my = e.clientY - b.top;
+    if (sx < -1e3) { sx = mx; sy = my; }
+  }
+  function onLeave() { mx = my = -1e4; sx = sy = -1e4; }
+
+  img.onload = build;
+  const ro = new ResizeObserver(build);
+  ro.observe(el);
+  el.addEventListener("pointermove", onMove);
+  el.addEventListener("pointerleave", onLeave);
+  raf = requestAnimationFrame(draw);
+
+  return function destroy() {
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    el.removeEventListener("pointermove", onMove);
+    el.removeEventListener("pointerleave", onLeave);
+    canvas.remove();
+  };
+}
+</script>
+
 <script>
 /* =====================================================================
    LISTA DE EFEITOS — edite nomes, descrições e opções aqui
@@ -522,7 +664,29 @@ const EFFECTS = [
     hint: "Passe o mouse no texto",
     demoOptions: { text: "Sekke" },
     demoStyle: "display:grid;place-items:center;font:500 clamp(56px,12vw,160px)/1 var(--mono);letter-spacing:-0.04em;cursor:default",
-  },];
+  },
+  {
+    id: "textura-ascii",
+    name: "Textura ASCII",
+    fn: "mountTexturaAscii",
+    component: "TexturaAscii",
+    description: "A textura pontilhada da Sekke redesenhada em dígitos hexadecimais (0–F). O brilho da imagem define cada caractere; uma onda diagonal anima a textura e o cursor acende os caracteres por perto.",
+    tags: ["Canvas", "Imagem", "Fundo", "Sistema gráfico"],
+    hint: "Passe o mouse",
+    demoOptions: { mode: "ascii" },
+  },
+  {
+    id: "textura-pontos",
+    src: "textura-ascii",
+    name: "Textura Pontos",
+    fn: "mountTexturaAscii",
+    component: "TexturaPontos",
+    description: "A mesma textura em retícula: pontos do mesmo tamanho, com a densidade definida pelo brilho da imagem, como no arquivo original. Os pontos acendem e apagam conforme a onda passa.",
+    tags: ["Canvas", "Retícula", "Imagem", "Fundo"],
+    hint: "Passe o mouse",
+    demoOptions: { mode: "dots" },
+  },
+];
 
 /* =====================================================================
    Geração dos arquivos que o dev copia

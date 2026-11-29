@@ -525,9 +525,9 @@ export function mountTexturaAscii(el, options = {}) {
  * @param {Object}      options
  * @param {string}  options.src        URL do SVG (padrão "assets/sekke-textura-signup.svg")
  * @param {string}  options.svg        Conteúdo do SVG em texto (usa no lugar de src)
- * @param {string}  options.fit        "contain" (SVG inteiro) ou "cover" (preenche) (padrão "contain")
+ * @param {string}  options.fit        "contain" (SVG inteiro), "cover" (preenche cortando) ou "fill" (estica para a caixa) (padrão "contain")
  * @param {string}  options.color      Cor dos pontos (padrão: a cor do próprio SVG)
- * @param {string}  options.background Cor do fundo (padrão "#FAF9FB")
+ * @param {string}  options.background Cor do fundo; "transparent" para sobrepor a uma imagem (padrão "#FAF9FB")
  * @param {number}  options.speed      Velocidade da animação (padrão 1)
  * @param {string}  options.accent     Cor de destaque (padrão Lilac "#BE93E4")
  * @param {number}  options.accentRate Fração de pontos em destaque (padrão 0.012)
@@ -569,7 +569,7 @@ export function mountTexturaSignup(el, options = {}) {
     }
   }
 
-  let w = 0, h = 0, dpr = 1, scale = 1, ox = 0, oy = 0, raf = 0, ready = false;
+  let w = 0, h = 0, dpr = 1, scale = 1, kx = 1, ky = 1, ox = 0, oy = 0, raf = 0, ready = false;
 
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -578,8 +578,10 @@ export function mountTexturaSignup(el, options = {}) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     const fx = w / vb[2], fy = h / vb[3];
     scale = o.fit === "cover" ? Math.max(fx, fy) : Math.min(fx, fy);
-    ox = (w - vb[2] * scale) / 2 - vb[0] * scale;
-    oy = (h - vb[3] * scale) / 2 - vb[1] * scale;
+    kx = o.fit === "fill" ? fx : scale; ky = o.fit === "fill" ? fy : scale;
+    if (o.fit === "fill") scale = Math.min(fx, fy);
+    ox = (w - vb[2] * kx) / 2 - vb[0] * kx;
+    oy = (h - vb[3] * ky) / 2 - vb[1] * ky;
   }
 
   function draw(now) {
@@ -587,10 +589,11 @@ export function mountTexturaSignup(el, options = {}) {
     if (!ready || !w) return;
     const t = now * 0.001 * o.speed;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = o.background; ctx.fillRect(0, 0, w, h);
     const byColor = new Map();
     for (const d of dots) {
-      const px = ox + d.x * scale, py = oy + d.y * scale;
+      const px = ox + d.x * kx, py = oy + d.y * ky;
       let s = 1;
       if (!reduce) {
         const wave = 0.5 + 0.5 * Math.sin((px * 0.09 - py * 0.06) / 14 - t * 1.6) // mesma onda da Textura Pontos;

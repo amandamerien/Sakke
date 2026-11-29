@@ -87,7 +87,7 @@
   .toggle-pass img { display: block; }
   .toggle-pass:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
   .field-foot { display: flex; justify-content: flex-end; }
-  .forgot { font-size: 14px; line-height: 1.5; color: var(--texto-placeholder); text-decoration: none; border-radius: 4px; }
+  .forgot { font-size: 14px; line-height: 1.5; color: var(--texto-placeholder); }
   .forgot:hover { color: var(--texto-secundario); }
 
   .submit {
@@ -99,15 +99,17 @@
   .submit:hover { background: var(--acao-hover); }
   .submit:disabled { background: var(--desabilitado); color: var(--texto-desabilitado); cursor: not-allowed; }
   .submit.is-loading, .submit.is-loading:hover { background: var(--acao); cursor: progress; }
-  .submit:focus-visible, .forgot:focus-visible, .switch a:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+  .submit:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
   /* spinner pontilhado Sekke: 8 pontos com rastro, girando em 8 quadros */
   .spinner { display: block; width: 16px; height: 16px; animation: spin .8s steps(8) infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
 
   .switch { text-align: center; padding: 4px 8px; font: 500 14px/1.5 var(--sans); color: var(--texto-secundario); }
-  .switch a { color: var(--texto-primario); text-decoration: none; border-radius: 4px; }
-  .switch a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  /* por enquanto só hover, sem clique (as telas serão mostradas no menu) */
+  .link-hover { cursor: default; transition: color .15s; }
+  .switch .link-hover { color: var(--texto-primario); }
+  .switch .link-hover:hover { text-decoration: underline; text-underline-offset: 2px; }
 
   /* prévia no menu: só visualização */
   body.demo .card { pointer-events: none; }
@@ -151,12 +153,12 @@
                 <img src="assets/signup/view-off-slash.svg" width="16" height="16" alt="" />
               </button>
             </div>
-            <div class="field-foot"><a class="forgot" href="#">Esqueceu sua senha?</a></div>
+            <div class="field-foot"><span class="forgot link-hover">Esqueceu sua senha?</span></div>
           </div>
         </div>
         <button class="submit" type="submit" disabled><span class="label">Acessar plataforma</span></button>
       </div>
-      <p class="switch">Ainda não tem uma conta? <a href="exemplo-signup.html">Crie sua conta</a></p>
+      <p class="switch">Ainda não tem uma conta? <span class="link-hover">Crie sua conta</span></p>
     </form>
   </main>
 </div>

@@ -437,11 +437,21 @@
     <div class="view-head">
       <h1>Fluxo de acesso à plataforma</h1>
     </div>
-    <div class="flow">
+    <div class="flow" data-page="exemplo-login.html">
           <div class="flow-steps" role="group" aria-label="Etapas do login"><button type="button" class="flow-step on" data-estado="login" aria-pressed="true"><span class="flow-num">01</span>Login</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="email" aria-pressed="false"><span class="flow-num">02</span>E-mail</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="email-senha" aria-pressed="false"><span class="flow-num">03</span>E-mail &amp; Senha</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="ver-senha" aria-pressed="false"><span class="flow-num">04</span>Visualizar senha</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="loading" aria-pressed="false"><span class="flow-num">05</span>Loading</button></div>
           <div class="flow-stage"><iframe title="Tela de login (interativa)" src="exemplo-login.html?estado=login"></iframe></div>
           <a class="flow-open" href="exemplo-login.html" target="_blank" rel="noopener">Abrir tela de login ↗</a>
         </div>
+  </section>
+  <section class="view-login" id="esqueci-senha" hidden>
+    <div class="view-head">
+      <h1>Fluxo de recuperação de senha</h1>
+    </div>
+    <div class="flow" data-page="exemplo-esqueci-senha.html">
+      <div class="flow-steps" role="group" aria-label="Etapas da recuperação de senha"><button type="button" class="flow-step on" data-estado="esqueci" aria-pressed="true"><span class="flow-num">01</span>Esqueci a senha</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="email" aria-pressed="false"><span class="flow-num">02</span>E-mail</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="enviado" aria-pressed="false"><span class="flow-num">03</span>Link enviado</button></div>
+      <div class="flow-stage"><iframe title="Tela de recuperação de senha (interativa)" src="exemplo-esqueci-senha.html?estado=esqueci"></iframe></div>
+      <a class="flow-open" href="exemplo-esqueci-senha.html" target="_blank" rel="noopener">Abrir tela de recuperação ↗</a>
+    </div>
   </section>
   <div class="crumb">Efeitos / <b id="crumb-name"></b></div>
 </main>
@@ -1020,42 +1030,52 @@ const NAV_ICON = {
   list: '<path d="M9 6h12"/><path d="M9 12h12"/><path d="M9 18h12"/><path d="m3 6 1.2 1.2L6.5 5"/><path d="m3 12 1.2 1.2 2.3-2.2"/><path d="m3 18 1.2 1.2 2.3-2.2"/>',
   spark: '<path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="m5.6 5.6 2.8 2.8"/><path d="m15.6 15.6 2.8 2.8"/><path d="m18.4 5.6-2.8 2.8"/><path d="m8.4 15.6-2.8 2.8"/>',
   dots: '<circle cx="6" cy="6" r="1.4"/><circle cx="12" cy="6" r="1.4"/><circle cx="18" cy="6" r="1.4"/><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/><circle cx="6" cy="18" r="1.4"/><circle cx="12" cy="18" r="1.4"/><circle cx="18" cy="18" r="1.4"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7"/><path d="m16.5 6.5 2.5 2.5"/><path d="m14 9 2 2"/>',
   lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 15v1.5"/>',
   screen: '<rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 20h8"/><path d="M12 17v3"/>',
 };
 const navIcon = k => '<svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NAV_ICON[k] + "</svg>";
 // Menu lateral: Introdução (conteúdo do Brand Guide)
-const INTRO = [["overview", "Sobre o projeto", "info"], ["who-we-are", "Quem somos", "people"], ["what-we-stand-for", "Nossos princípios", "list"], ["login", "Login", "lock"]];
+const INTRO = [["overview", "Sobre o projeto", "info"], ["who-we-are", "Quem somos", "people"], ["what-we-stand-for", "Nossos princípios", "list"]];
+const FLOWS = [["login", "Login", "lock"], ["esqueci-senha", "Esqueci a senha", "key"]];
+const linkHTML = ([id, name, ic]) => '<a href="#' + id + '" data-name="' + name + '">' + navIcon(ic) + name + "</a>";
 const introGroup = document.createElement("div");
 introGroup.className = "group open";
-introGroup.innerHTML = '<div class="sub"><div>' +
-  INTRO.map(([id, name, ic]) => '<a href="#' + id + '" data-name="' + name + '">' + navIcon(ic) + name + "</a>").join("") + "</div></div>";
+introGroup.innerHTML = '<div class="sub"><div>' + INTRO.map(linkHTML).join("") + "</div></div>";
 nav.appendChild(introGroup);
-const introLinks = [...introGroup.querySelectorAll("a")];
+const flowGroup = document.createElement("div");
+flowGroup.className = "group open";
+flowGroup.innerHTML = '<button class="group-link">Fluxo' + chev + '</button><div class="sub"><div>' + FLOWS.map(linkHTML).join("") + "</div></div>";
+flowGroup.querySelector(".group-link").onclick = () => flowGroup.classList.toggle("open");
+nav.appendChild(flowGroup);
+const introLinks = [...introGroup.querySelectorAll("a"), ...flowGroup.querySelectorAll("a")];
 const introIO = new IntersectionObserver(es => es.forEach(x => {
-  if (!x.isIntersecting) return;
+  if (!x.isIntersecting || document.body.classList.contains("on-login")) return;
   introLinks.forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#" + x.target.id));
 }), { rootMargin: "-12% 0px -83% 0px" });
-INTRO.filter(([id]) => id !== "login").forEach(([id]) => introIO.observe(document.getElementById(id)));
+INTRO.forEach(([id]) => introIO.observe(document.getElementById(id)));
 
-// Telas: "Login" abre uma tela própria; os outros itens voltam para a página normal
-const loginView = document.getElementById("login");
-function showLogin(on) {
-  loginView.hidden = !on;
-  document.body.classList.toggle("on-login", on);
-  if (on) {
+// Telas dos fluxos: abrem só pelo menu, cada uma no lugar da página normal
+const FLOW_IDS = FLOWS.map(([id]) => id);
+function showView(id) {
+  FLOW_IDS.forEach(v => { document.getElementById(v).hidden = v !== id; });
+  document.body.classList.toggle("on-login", !!id);
+  if (id) {
     window.scrollTo(0, 0);
-    introLinks.forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#login"));
+    introLinks.forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#" + id));
+    document.getElementById(id).querySelectorAll(".flow-stage iframe").forEach(f => {
+      const st = f.parentElement; f.style.transform = "scale(" + st.clientWidth / 1440 + ")";
+    });
   }
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("a[href^='#']");
   if (!a || !a.closest(".sidebar, .pager")) return;
-  const isLogin = a.getAttribute("href") === "#login";
-  if (isLogin) { e.preventDefault(); history.replaceState(null, "", "#login"); showLogin(true); }
-  else if (document.body.classList.contains("on-login")) showLogin(false);
+  const id = a.getAttribute("href").slice(1);
+  if (FLOW_IDS.includes(id)) { e.preventDefault(); history.replaceState(null, "", "#" + id); showView(id); }
+  else if (document.body.classList.contains("on-login")) showView(null);
 });
-if (location.hash === "#login") showLogin(true);
+if (FLOW_IDS.includes(location.hash.slice(1))) showView(location.hash.slice(1));
 document.querySelector(".pager").addEventListener("pointerenter", () => {}, { once: true });
 
 // Menu lateral: Efeitos
@@ -1523,16 +1543,16 @@ links.forEach(a => a.addEventListener("click", () => mobile() && document.body.c
   mountTextScramble(document.querySelector(".cover-title"), { text: "User Interface", duration: 1400 });
 })();
 
-/* Fluxo de login: etapas e tela escalada no centro */
-(() => {
-  const stage = document.querySelector(".flow-stage"), frame = stage.querySelector("iframe");
-  const fit = () => { frame.style.transform = "scale(" + stage.clientWidth / 1440 + ")"; };
+/* Fluxos (Login, Esqueci a senha): etapas e tela escalada no centro */
+document.querySelectorAll(".flow").forEach(flow => {
+  const stage = flow.querySelector(".flow-stage"), frame = stage.querySelector("iframe"), page = flow.dataset.page;
+  const fit = () => { if (stage.clientWidth) frame.style.transform = "scale(" + stage.clientWidth / 1440 + ")"; };
   new ResizeObserver(fit).observe(stage); fit();
-  document.querySelectorAll(".flow-step").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll(".flow-step").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
-    frame.src = "exemplo-login.html?estado=" + b.dataset.estado;
+  flow.querySelectorAll(".flow-step").forEach(b => b.addEventListener("click", () => {
+    flow.querySelectorAll(".flow-step").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+    frame.src = page + "?estado=" + b.dataset.estado;
   }));
-})();
+});
 
 /* Ao entrar, a página abre sempre na capa */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -1551,7 +1571,7 @@ if (!location.hash) window.scrollTo(0, 0);
     '</button><div class="more-body"><div><div class="more-inner"></div></div></div>';
   const inner = more.querySelector(".more-inner");
   const nav = document.getElementById("nav");
-  [...nav.querySelectorAll(":scope > .group")].slice(1).forEach(g => inner.appendChild(g)); // tudo menos Introdução
+  [...nav.querySelectorAll(":scope > .group")].slice(2).forEach(g => inner.appendChild(g)); // tudo menos Introdução e Fluxo
   const ex = foot.querySelector(".examples");
   if (ex) inner.appendChild(ex);
   foot.appendChild(more);

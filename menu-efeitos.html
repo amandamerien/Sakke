@@ -111,6 +111,8 @@
   .eff-head h1 { font-size: clamp(36px, 5.5vw, 72px); font-weight: 500; letter-spacing: -0.045em; line-height: 1; }
   .eff-head p { margin-top: 14px; color: var(--ink-3); max-width: 56ch; font-size: 15px; line-height: 1.55; }
   .tags { display: flex; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
+  .eff-head .credit { margin-top: 12px; font-size: 12.5px; color: var(--ink-sub); }
+  .credit a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
   .tag { font-size: 12px; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 99px; padding: 3px 10px; }
 
   .preview {
@@ -244,6 +246,7 @@
        1. adicione um <script type="text/plain" id="src-meu-efeito">
        2. exporte uma função mountX(el, options) que devolve uma função de limpeza
        3. registre o efeito na lista EFFECTS mais abaixo
+          (efeitos que compartilham o mesmo código usam o campo "src")
      ===================================================================== -->
 
 <script type="text/plain" id="src-ascii-matrix">
@@ -484,6 +487,52 @@ export function mountTextScramble(el, options = {}) {
 }
 </script>
 
+<script type="text/plain" id="src-ascii-video">
+/**
+ * ASCII Video — arte ASCII animada (estilo Hex Dump) renderizada como
+ * vídeo em loop. Leve: não usa canvas nem JavaScript por frame.
+ *
+ * Arte original: "Minimal" de Tanisha (@tanusahu9894) no 21st.dev — licença MIT.
+ *
+ * @param {HTMLElement} el       Container do efeito
+ * @param {Object}      options
+ * @param {string}  options.src     URL do vídeo .mp4 (obrigatório)
+ * @param {string}  options.poster  Imagem mostrada antes do vídeo carregar
+ * @param {string}  options.label   Descrição para leitores de tela
+ * @param {string}  options.fit     "cover" (padrão) ou "contain"
+ * @returns {Function} destroy — remove o vídeo
+ */
+export function mountAsciiVideo(el, options = {}) {
+  const o = { src: "", poster: "", label: "Arte ASCII animada", fit: "cover", ...options };
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const video = document.createElement("video");
+  video.src = o.src;
+  if (o.poster) video.poster = o.poster;
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.autoplay = !reduce;
+  video.setAttribute("aria-label", o.label);
+  video.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:" + o.fit;
+  el.appendChild(video);
+
+  // pausa quando sai da tela para economizar bateria
+  const io = new IntersectionObserver((entries) => {
+    if (reduce) return;
+    entries[0].isIntersecting ? video.play().catch(() => {}) : video.pause();
+  });
+  io.observe(el);
+
+  return function destroy() {
+    io.disconnect();
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    video.remove();
+  };
+}
+</script>
+
 <script>
 /* =====================================================================
    LISTA DE EFEITOS — edite nomes, descrições e opções aqui
@@ -517,15 +566,46 @@ const EFFECTS = [
     description: "O texto se embaralha e se revela letra por letra quando entra na tela ou quando o cursor passa por cima.",
     tags: ["Texto", "Hover", "Títulos"],
     hint: "Passe o mouse no texto",
-    demoOptions: { text: "Sekke", className: "scramble-demo" },
+    demoOptions: { text: "Sekke" },
     demoStyle: "display:grid;place-items:center;font:500 clamp(56px,12vw,160px)/1 var(--mono);letter-spacing:-0.04em;cursor:default",
+  },  {
+    id: "minimal-shimmer",
+    src: "ascii-video",
+    name: "Minimal Shimmer",
+    fn: "mountAsciiVideo",
+    component: "MinimalShimmer",
+    description: "Arte ASCII no estilo Hex Dump com um brilho que percorre os caracteres. É um vídeo em loop: leve, sem canvas, ótimo para fundo de hero.",
+    credit: { name: "Tanisha", url: "https://21st.dev/@tanusahu9894/components/minimal-2", license: "MIT" },
+    tags: ["Vídeo", "ASCII", "Fundo"],
+    hint: "Loop automático",
+    demoOptions: {
+      src: "https://assets.21st.dev/ascii-recipes/videos/user_3GdLUDAN6ieID1Fu8OTL6zl5Al1/d75636de-972c-4d6c-8781-0594203f1996.mp4",
+      poster: "https://assets.21st.dev/ascii-recipes/thumbnails/user_3GdLUDAN6ieID1Fu8OTL6zl5Al1/9e491c00-28aa-41a0-a325-2c7f061a44a0.webp",
+      label: "Minimal Shimmer — arte ASCII animada",
+    },
+  },
+  {
+    id: "minimal-pulse",
+    src: "ascii-video",
+    name: "Minimal Pulse",
+    fn: "mountAsciiVideo",
+    component: "MinimalPulse",
+    description: "A mesma arte ASCII em Hex Dump, agora pulsando em ondas. Vídeo em loop, sem dependências.",
+    credit: { name: "Tanisha", url: "https://21st.dev/@tanusahu9894/components/minimal", license: "MIT" },
+    tags: ["Vídeo", "ASCII", "Fundo"],
+    hint: "Loop automático",
+    demoOptions: {
+      src: "https://assets.21st.dev/ascii-recipes/videos/user_3GdLUDAN6ieID1Fu8OTL6zl5Al1/92e01a9c-a576-4371-b992-48cec55b97be.mp4",
+      poster: "https://assets.21st.dev/ascii-recipes/thumbnails/user_3GdLUDAN6ieID1Fu8OTL6zl5Al1/a30f332e-8a73-4a79-b394-1dab72ea63b8.webp",
+      label: "Minimal Pulse — arte ASCII animada",
+    },
   },
 ];
 
 /* =====================================================================
    Geração dos arquivos que o dev copia
    ===================================================================== */
-const src = id => document.getElementById("src-" + id).textContent.trim() + "\n";
+const src = e => document.getElementById("src-" + (e.src || e.id)).textContent.trim() + "\n";
 const kebab = e => e.id;
 
 function reactFile(e) {
@@ -542,12 +622,14 @@ function reactFile(e) {
     "  options?: Record<string, unknown>;",
     "};",
     "",
+    "const DEFAULTS = " + JSON.stringify(e.demoOptions, null, 2) + ";",
+    "",
     "export function " + e.component + "({ className, style, options }: Props) {",
     "  const ref = useRef<HTMLDivElement>(null);",
     "",
     "  useEffect(() => {",
     "    if (!ref.current) return;",
-    "    return " + e.fn + "(ref.current, options);",
+    "    return " + e.fn + "(ref.current, { ...DEFAULTS, ...options });",
     "    // eslint-disable-next-line react-hooks/exhaustive-deps",
     "  }, []);",
     "",
@@ -581,7 +663,7 @@ function htmlFile(e) {
 
 function filesOf(e) {
   return [
-    { name: kebab(e) + ".js", lang: "js", code: src(e.id) },
+    { name: kebab(e) + ".js", lang: "js", code: src(e) },
     { name: e.component + ".tsx", lang: "tsx", code: reactFile(e) },
     { name: "exemplo.html", lang: "html", code: htmlFile(e) },
   ];
@@ -664,7 +746,7 @@ function toast(msg) {
 
 /* Executa o MESMO código que o dev copia */
 function runEffect(e, el) {
-  const code = src(e.id).replace(/^export\s+/m, "");
+  const code = src(e).replace(/^export\s+/m, "");
   const mount = new Function(code + "\nreturn " + e.fn + ";")();
   return mount(el, e.demoOptions);
 }
@@ -697,7 +779,9 @@ EFFECTS.forEach(e => {
   s.className = "effect"; s.id = e.id;
   s.innerHTML =
     '<div class="eff-head"><h1>' + e.name + "</h1><p>" + e.description + '</p><div class="tags">' +
-      e.tags.map(t => '<span class="tag">' + t + "</span>").join("") + "</div></div>" +
+      e.tags.map(t => '<span class="tag">' + t + "</span>").join("") + "</div>" +
+      (e.credit ? '<p class="credit">Arte original: <a href="' + e.credit.url + '" target="_blank" rel="noopener">' + e.credit.name + "</a> · licença " + e.credit.license + "</p>" : "") +
+    "</div>" +
     '<div class="preview"><div class="stage" style="position:absolute;inset:0;' + (e.demoStyle || "") + '"></div><span class="hint">' + e.hint + "</span></div>" +
     '<div class="actions">' +
       '<button class="btn ghost" data-act="toggle-code" aria-expanded="false">' + ICON.code + "Ver código</button>" +

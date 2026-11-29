@@ -220,6 +220,13 @@
   .tags { display: flex; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
   .eff-head .credit { margin-top: 12px; font-size: 12.5px; color: var(--ink-sub); }
   .credit a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+  /* seletor Escuro / Claro dos efeitos com duas versões */
+  .theme-seg { display: inline-flex; gap: 2px; margin-top: 16px; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.06); }
+  .theme-seg button { height: 30px; padding: 0 14px; border-radius: 7px; font-size: 13px; color: var(--ink-3); transition: background .2s, color .2s; }
+  .theme-seg button:hover { color: var(--ink); }
+  .theme-seg button.on { background: rgba(255,255,255,.12); color: var(--ink); font-weight: 500; }
+  .theme-light .preview { background: #FAF9FB; }
+  .theme-light .preview .hint { background: rgba(18,17,19,.06); color: #57525b; border-color: rgba(18,17,19,.1); }
   .tag { font-size: 12px; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 99px; padding: 3px 10px; }
 
   .preview {
@@ -839,6 +846,11 @@ const EFFECTS = [
     hint: "Passe o mouse",
     demoOptions: { mode: "dots", cell: 7, src: "assets/sekke-textura-login.webp", background: "#121113", color: [122, 122, 123], accentRate: 0, radius: 160 },
     previewOptions: { src: TEXTURA_LOGIN_PREVIEW },
+    // versões claro/escuro: o seletor fica em cima do componente e muda prévia e código
+    themes: [
+      { label: "Escuro", options: { background: "#121113", color: [122, 122, 123] } },
+      { label: "Claro", options: { background: "#FAF9FB", color: [132, 130, 142] } },
+    ],
     examples: [{ name: "Tela de login", href: "exemplo-login.html" }],
   },
   {
@@ -1054,6 +1066,7 @@ const FLOW_IDS = FLOWS.map(([id]) => id);
 function showView(id) {
   FLOW_IDS.forEach(v => { document.getElementById(v).hidden = v !== id; });
   document.body.classList.toggle("on-login", !!id);
+  if (!id) introLinks.forEach(a => { if (FLOW_IDS.includes(a.getAttribute("href").slice(1))) a.classList.remove("current"); });
   if (id) {
     window.scrollTo(0, 0);
     introLinks.forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#" + id));
@@ -1084,15 +1097,6 @@ group.innerHTML = '<button class="group-link">Efeitos' + chev + '</button><div c
 group.querySelector(".group-link").onclick = () => group.classList.toggle("open");
 nav.appendChild(group);
 
-// Exemplos: telas prontas usando os efeitos (abaixo de "Copiar todos os efeitos")
-const exampleLinks = EFFECTS.flatMap(e => e.examples || []);
-if (exampleLinks.length) {
-  const ex = document.createElement("div");
-  ex.className = "examples";
-  ex.innerHTML = '<div class="examples-label">Exemplos</div>' +
-    exampleLinks.map(x => '<a href="' + x.href + '" target="_blank" rel="noopener">' + navIcon("screen") + x.name + " ↗</a>").join("");
-  document.querySelector(".side-foot").appendChild(ex);
-}
 
 // Seções
 let openMenu = null;
@@ -1104,12 +1108,14 @@ function closeMenu() {
 }
 
 EFFECTS.forEach(e => {
-  const files = filesOf(e);
+  let files = filesOf(e);
   const s = document.createElement("section");
   s.className = "effect"; s.id = e.id;
   s.innerHTML =
     '<div class="eff-head"><h1>' + e.name + "</h1><p>" + e.description + '</p><div class="tags">' +
       e.tags.map(t => '<span class="tag">' + t + "</span>").join("") + "</div>" +
+      (e.themes ? '<div class="theme-seg" role="group" aria-label="Versão">' + e.themes.map((t, i) =>
+        '<button type="button" data-theme="' + i + '" aria-pressed="' + (i === 0) + '"' + (i === 0 ? ' class="on"' : "") + ">" + t.label + "</button>").join("") + "</div>" : "") +
       (e.examples ? '<p class="credit">Exemplos: ' + e.examples.map(x => '<a href="' + x.href + '" target="_blank" rel="noopener">' + x.name + " ↗</a>").join(" · ") + "</p>" : "") +
       (e.credit ? '<p class="credit">Arte original: <a href="' + e.credit.url + '" target="_blank" rel="noopener">' + e.credit.name + "</a> · licença " + e.credit.license + "</p>" : "") +
     "</div>" +
@@ -1149,6 +1155,18 @@ EFFECTS.forEach(e => {
     s.querySelectorAll(".colors input").forEach(i => { extra[i.dataset.key] = i.value; });
     destroyPreview(); destroyPreview = runEffect(e, stage, extra);
   }));
+  // Claro / escuro: troca a prévia e o código copiado (DEFAULTS do componente)
+  if (e.themes) {
+    const base = { ...e.demoOptions };
+    s.querySelectorAll(".theme-seg button").forEach(b => b.addEventListener("click", () => {
+      const t = e.themes[+b.dataset.theme];
+      s.querySelectorAll(".theme-seg button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      s.classList.toggle("theme-light", t.label === "Claro");
+      e.demoOptions = { ...base, ...t.options };
+      files = filesOf(e); showTab(tab);
+      destroyPreview(); destroyPreview = runEffect(e, stage);
+    }));
+  }
 
   // Painel de código
   const panel = s.querySelector(".code"), pre = panel.querySelector("pre");
@@ -1575,7 +1593,7 @@ if (!location.hash) window.scrollTo(0, 0);
   const foot = document.querySelector(".side-foot");
   const more = document.createElement("div");
   more.className = "more";
-  const total = EFFECTS.length + 1 + EFFECTS.flatMap(e => e.examples || []).length;
+  const total = EFFECTS.length + 1;
   more.innerHTML = '<button class="more-toggle" aria-expanded="false"><span style="display:flex;align-items:center;gap:8px;flex:1">Recursos<span class="badge">' + total + '</span></span>' +
     '<svg class="chev" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
     '</button><div class="more-body"><div><div class="more-inner"></div></div></div>';

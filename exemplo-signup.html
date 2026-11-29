@@ -6,7 +6,7 @@
 <title>Sekke — Crie sua conta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=Geist:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet" />
 <!--
   Exemplo de uso da Textura Signup (menu-efeitos.html).
   Layout do Figma "Acesso → Cadastro". A retícula sobre a foto é o SVG
@@ -27,7 +27,6 @@
     --texto-erro: #ff8f8b;
     --lilac: #be93e4;
     --sans: "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif;
-    --mono: "DM Mono", ui-monospace, Menlo, monospace;
   }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
@@ -36,13 +35,14 @@
     font: 400 16px/1.4 var(--sans); -webkit-font-smoothing: antialiased;
   }
 
-  .page { display: flex; min-height: 100vh; padding: 32px; }
+  /* a tela ocupa exatamente a janela do usuário; tudo se ajusta ao espaço disponível */
+  .page { display: flex; height: 100vh; height: 100dvh; padding: 32px; }
 
   /* ---------- Painel com foto + Textura Signup ---------- */
-  .aside { width: 698px; flex-shrink: 0; display: flex; }
+  .aside { flex: 0 0 50.7%; min-width: 0; display: flex; }
   .hero {
     position: relative; flex: 1; overflow: hidden; border-radius: 16px;
-    padding: 56px; display: flex; align-items: flex-end; min-height: 640px;
+    padding: clamp(32px, 4vw, 56px); display: flex; align-items: flex-end; min-height: 0;
     background: #2a2830 url("assets/signup/retrato.jpg") center / cover no-repeat;
   }
   /* mesma caixa da retícula no Figma: 864,86 × 1037,83 deslocada (-118,86; -6,92) num card de 698 × 976 */
@@ -50,17 +50,16 @@
     position: absolute; left: -17.03%; top: -0.71%; width: 123.91%; height: 106.33%;
     pointer-events: none;
   }
-  .hero-copy { position: relative; display: flex; flex-direction: column; gap: 8px; }
-  .overline { font: 500 12px/1.4 var(--mono); letter-spacing: 0.12px; text-transform: uppercase; }
-  .hero h1 { font-weight: 500; font-size: 48px; line-height: 1.1; letter-spacing: -0.96px; }
-  .hero h1 span { display: block; }
-  .hero-copy p:last-child { font-size: 16px; line-height: 1.4; }
 
   /* ---------- Formulário ---------- */
-  .content { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 0 0 56px; }
+  .content { flex: 1; min-width: 0; display: flex; padding: 0 0 0 24px; overflow-y: auto; }
+  /* o card acompanha a altura da foto; o conteúdo fica centralizado dentro dele */
+  .content { align-items: flex-start; }
+  .content > .card { min-height: 100%; justify-content: center; align-items: center; }
+  .card > * { width: 100%; max-width: 520px; }
   .card {
-    position: relative; width: 100%; padding: 48px 40px; border-radius: 24px; background: var(--elevado);
-    display: flex; flex-direction: column; gap: 40px;
+    position: relative; width: 100%; padding: clamp(28px, 4.7vh, 48px) clamp(24px, 2.8vw, 40px); border-radius: 24px; background: var(--elevado);
+    display: flex; flex-direction: column; gap: clamp(20px, 3.9vh, 40px);
     box-shadow: inset 0 0.25px 0.25px rgba(255,255,255,.06), inset 0 0.75px 0.75px rgba(255,255,255,.04), inset 0 1.5px 1.5px rgba(255,255,255,.03);
   }
   .logo { display: flex; align-items: center; gap: 12.567px; }
@@ -70,12 +69,12 @@
   .card-head p { font-size: 14px; line-height: 1.5; color: var(--texto-placeholder); }
 
   form { display: flex; flex-direction: column; gap: 24px; }
-  .fields { display: flex; flex-direction: column; gap: 18px; }
+  .fields { display: flex; flex-direction: column; gap: clamp(10px, 1.76vh, 18px); }
   .field { display: flex; flex-direction: column; gap: 6px; }
   .field label { font-size: 16px; line-height: 1.4; display: flex; gap: 4px; }
   .field label .req { color: var(--texto-erro); }
   .input {
-    display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 53px;
+    display: flex; align-items: center; gap: 8px; padding: 0 14px; height: clamp(44px, 5.2vh, 53px);
     background: var(--elevado); border: 1px solid var(--border-sutil); border-radius: 12px;
     box-shadow: 0 1px 2px rgba(13,13,13,.04); transition: border-color .15s;
   }
@@ -114,13 +113,25 @@
   .switch a:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
 
   /* ---------- Telas menores ---------- */
-  @media (max-width: 1180px) { .aside { width: 50%; } }
+  /* telas baixas: compacta o formulário para caber sem rolar */
+  @media (max-height: 820px) and (min-width: 901px) {
+    .card { padding: 24px clamp(24px, 2.8vw, 40px); gap: 18px; }
+    .logo img:first-child { width: 26px; height: 26px; }
+    .logo img:last-child { width: 74px; height: 20.5px; }
+    .card-head h2 { font-size: 26px; }
+    form { gap: 16px; }
+    .fields { gap: 8px; }
+    .field { gap: 4px; }
+    .field label { font-size: 14px; }
+    .input { height: 40px; }
+    .submit { padding: 11px 20px; }
+    .switch { padding: 0 8px; }
+  }
   @media (max-width: 900px) {
-    .page { flex-direction: column; padding: 16px; }
-    .aside { width: 100%; }
+    .page { flex-direction: column; height: auto; min-height: 100dvh; padding: 16px; }
+    .aside { flex: none; width: 100%; }
     .hero { min-height: 420px; padding: 32px; }
-    .hero h1 { font-size: 36px; }
-    .content { padding: 16px 0 24px; }
+    .content { padding: 16px 0 24px; overflow: visible; }
     .card { padding: 40px 24px; }
   }
 </style>
@@ -130,11 +141,6 @@
   <aside class="aside">
     <div class="hero">
       <div class="textura" id="textura" aria-hidden="true"></div>
-      <div class="hero-copy">
-        <p class="overline">Base para avançar</p>
-        <h1><span>Sua marca.</span> <span>Sua operação.</span> <span>Nossa infraestrutura.</span></h1>
-        <p>A base tecnológica para construir e operar seu próprio gateway de pagamentos.</p>
-      </div>
     </div>
   </aside>
 

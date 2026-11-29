@@ -53,21 +53,6 @@
   }
   .icon-btn:hover { color: var(--ink); background: rgba(255,255,255,.06); }
 
-  .search {
-    margin: 22px 16px 0; height: 34px; padding: 0 10px; border-radius: 8px;
-    display: flex; align-items: center; gap: 8px; color: var(--ink-2);
-    transition: background .2s;
-  }
-  .search:hover, .search:focus-within { background: rgba(255,255,255,.05); }
-  .search input {
-    flex: 1; min-width: 0; background: none; border: 0; outline: 0;
-    font: inherit; font-size: 13.5px; color: var(--ink);
-  }
-  .search input::placeholder { color: var(--ink-2); }
-  .search kbd {
-    font-family: inherit; font-size: 11px; color: var(--ink-sub);
-    border: 1px solid var(--line); border-radius: 4px; padding: 0 5px;
-  }
 
   nav { margin-top: 16px; padding: 0 16px 32px; overflow-y: auto; flex: 1; }
   .group-link {
@@ -349,12 +334,6 @@
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="11" rx="2" stroke="currentColor"/><path d="M6 2.5v11" stroke="currentColor"/></svg>
     </button>
   </div>
-
-  <label class="search">
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-    <input id="search" type="search" placeholder="Buscar" autocomplete="off" />
-    <kbd>/</kbd>
-  </label>
 
   <nav id="nav"></nav>
 
@@ -1133,20 +1112,12 @@ document.addEventListener("keydown", ev => {
     const i = items.indexOf(document.activeElement);
     items[(i + (ev.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
   }
-  if (ev.key === "/" && document.activeElement.tagName !== "INPUT") { ev.preventDefault(); search.focus(); }
 });
 
 document.getElementById("copy-all-effects").onclick = () =>
   copy(EFFECTS.map(e => promptFor(e)).join("\n\n---\n\n"), "Todos os efeitos copiados");
 
-// Busca
-const search = document.getElementById("search");
 const links = [...nav.querySelectorAll(".sub a")];
-search.oninput = () => {
-  const q = search.value.trim().toLowerCase();
-  links.forEach(a => a.hidden = q && !a.dataset.name.toLowerCase().includes(q));
-  group.classList.add("open");
-};
 
 // Item ativo ao rolar
 const setCurrent = id => {
@@ -1472,11 +1443,6 @@ links.forEach(a => a.addEventListener("click", () => mobile() && document.body.c
   document.querySelectorAll("section.effect").forEach(s => new IntersectionObserver(es => {
     if (es[0].isIntersecting) { myLink.classList.remove("current"); crumbGroup.textContent = "Efeitos / "; }
   }, { rootMargin: "-40% 0px -55% 0px" }).observe(s));
-  const search = document.getElementById("search");
-  search.addEventListener("input", () => {
-    const q = search.value.trim().toLowerCase();
-    myLink.hidden = q && !"retícula reticula dither ferramenta".includes(q);
-  });
   myLink.addEventListener("click", () => matchMedia("(max-width: 800px)").matches && document.body.classList.remove("mobile-open"));
 })();
 </script>
@@ -1499,8 +1465,7 @@ links.forEach(a => a.addEventListener("click", () => mobile() && document.body.c
   const toggle = more.querySelector(".more-toggle");
   const setOpen = open => { more.classList.toggle("open", open); toggle.setAttribute("aria-expanded", open); };
   toggle.onclick = () => setOpen(!more.classList.contains("open"));
-  // abre sozinho ao buscar ou ao ir para um efeito
-  document.getElementById("search").addEventListener("input", e => { if (e.target.value.trim()) setOpen(true); });
+  // abre sozinho ao ir para um efeito
   document.querySelector(".pager-next").addEventListener("click", () => setOpen(true));
 })();
 </script>

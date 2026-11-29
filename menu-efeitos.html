@@ -1202,10 +1202,12 @@ document.addEventListener("keydown", ev => {
 });
 
 
-const links = [...nav.querySelectorAll(".sub a")];
+// só os links de efeitos (Introdução e Fluxo cuidam do próprio destaque)
+const links = [...nav.querySelectorAll(".sub a")].filter(a => !introLinks.includes(a));
 
 // Item ativo ao rolar
 const setCurrent = id => {
+  if (document.body.classList.contains("on-login")) return; // num fluxo, o item do fluxo fica marcado
   links.forEach(a => a.classList.toggle("current", a.hash === "#" + id));
   const a = links.find(a => a.hash === "#" + id);
   if (a) crumb.textContent = a.dataset.name;
@@ -1517,7 +1519,7 @@ links.forEach(a => a.addEventListener("click", () => mobile() && document.body.c
   /* ---------- Menu: item ativo, busca e crumb ---------- */
   const crumbB = document.getElementById("crumb-name");
   const crumbGroup = crumbB.previousSibling;
-  const effLinks = () => [...document.querySelectorAll(".sidebar .group .sub a")].filter(a => a !== myLink);
+  const effLinks = () => [...document.querySelectorAll(".sidebar .group .sub a")].filter(a => a !== myLink && !introLinks.includes(a));
   new IntersectionObserver(es => es.forEach(x => {
     if (!x.isIntersecting) return;
     const tool = x.target === sec;

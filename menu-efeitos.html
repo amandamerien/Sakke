@@ -691,6 +691,7 @@ const EFFECTS = [
     description: "O SVG de retícula do signup animado com o movimento da Textura Pontos. Os pontos continuam exatamente onde estão no arquivo; a onda diagonal os encolhe, apaga e traz de volta, sem interação.",
     tags: ["Canvas", "Retícula", "SVG", "Fundo"],
     hint: "Animação contínua",
+    example: { href: "exemplo-signup.html", label: "Ver exemplo: tela de cadastro" },
     colorControls: [
       { key: "color", label: "Pontos", value: "#6B3A8F" },
       { key: "background", label: "Fundo", value: "#121113" },
@@ -862,6 +863,17 @@ group.innerHTML = '<button class="group-link">Efeitos' + chev + '</button><div c
 group.querySelector(".group-link").onclick = () => group.classList.toggle("open");
 nav.appendChild(group);
 
+// Exemplos: telas prontas usando os efeitos
+const examples = EFFECTS.filter(e => e.example);
+if (examples.length) {
+  const ex = document.createElement("div");
+  ex.className = "group open";
+  ex.innerHTML = '<button class="group-link">Exemplos' + chev + '</button><div class="sub"><div>' +
+    examples.map(e => '<a href="' + e.example.href + '" target="_blank" rel="noopener" data-name="Tela Signup">Tela Signup ↗</a>').join("") + "</div></div>";
+  ex.querySelector(".group-link").onclick = () => ex.classList.toggle("open");
+  nav.appendChild(ex);
+}
+
 // Seções
 let openMenu = null;
 function closeMenu() {
@@ -878,6 +890,7 @@ EFFECTS.forEach(e => {
   s.innerHTML =
     '<div class="eff-head"><h1>' + e.name + "</h1><p>" + e.description + '</p><div class="tags">' +
       e.tags.map(t => '<span class="tag">' + t + "</span>").join("") + "</div>" +
+      (e.example ? '<p class="credit"><a href="' + e.example.href + '" target="_blank" rel="noopener">' + e.example.label + " ↗</a></p>" : "") +
       (e.credit ? '<p class="credit">Arte original: <a href="' + e.credit.url + '" target="_blank" rel="noopener">' + e.credit.name + "</a> · licença " + e.credit.license + "</p>" : "") +
     "</div>" +
     '<div class="preview"><div class="stage" style="position:absolute;inset:0;' + (e.demoStyle || "") + '"></div><span class="hint">' + e.hint + "</span>" +

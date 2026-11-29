@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sekke design — E-mail: Redefina sua senha</title>
+<link rel="icon" type="image/svg+xml" href="assets/sekke-brand-mark-reverse.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet" />
+<!--
+  Fluxo "Acesso → Esqueci a senha" (Figma Sakke): o e-mail de redefinição que a
+  pessoa recebe depois de pedir o link. "Redefinir senha" abre a tela de nova senha.
+  PP Neue Montreal é usada quando estiver instalada; senão, Geist.
+-->
+<style>
+  :root {
+    --canvas: #121113;
+    --elevado: #151416;
+    --border-sutil: #29272a;
+    --acao: #583073;
+    --acao-hover: #6b3a8f;
+    --texto-primario: #faf9fb;
+    --texto-secundario: #a5a1aa;
+    --texto-placeholder: #84828e;
+    --lilac: #be93e4;
+    --sans: "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--canvas); color: var(--texto-primario);
+    font: 400 16px/1.4 var(--sans); -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
+    padding: clamp(48px, 20.6vh, 211px) 24px 48px;
+  }
+  .wrap { width: 100%; max-width: 600px; display: flex; flex-direction: column; }
+
+  .subject { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
+  .subject small { font: 400 11px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--texto-placeholder); }
+  .subject strong { font-weight: 400; font-size: 16px; line-height: 1.2; }
+
+  .mail {
+    padding: 48px; border-radius: 16px; background: var(--elevado); border: 1px solid var(--border-sutil);
+    display: flex; flex-direction: column;
+  }
+  .logo { display: flex; align-items: center; gap: 12.567px; }
+  .logo img { display: block; }
+  .mail h1 { margin-top: 32px; font-weight: 500; font-size: 32px; line-height: 1.15; letter-spacing: -0.32px; }
+  .mail p { font-size: 15px; line-height: 1.5; color: var(--texto-secundario); }
+  .mail h1 + p { margin-top: 16px; }
+  .mail p + p { margin-top: 16px; }
+  .btn {
+    align-self: flex-start; margin-top: 32px; height: 54px; padding: 0 24px; border-radius: 6px;
+    display: inline-grid; place-items: center; text-decoration: none;
+    font: 500 16px/1.4 var(--sans); background: var(--acao); color: var(--texto-primario); transition: background .15s;
+  }
+  .btn:hover { background: var(--acao-hover); }
+  .btn:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+  .note { margin-top: 32px; font-size: 13px !important; color: var(--texto-placeholder) !important; }
+  hr { margin: 32px 0; border: 0; height: 1px; background: var(--border-sutil); }
+  .sign { font-size: 14px; }
+  .foot { margin-top: 24px; text-align: center; font-size: 12px; color: var(--texto-placeholder); }
+
+  @media (max-width: 520px) {
+    .page { padding: 48px 16px 32px; }
+    .mail { padding: 28px; }
+    .btn { align-self: stretch; }
+  }
+</style>
+<script src="assets/demo-cursor.js"></script>
+<script src="assets/flow-voltar.js" data-flow="esqueci-senha"></script>
+</head>
+<body>
+<div class="page">
+  <div class="wrap">
+    <div class="subject">
+      <small>Assunto do e-mail</small>
+      <strong>Redefina sua senha | Sekke</strong>
+    </div>
+
+    <article class="mail">
+      <div class="logo" aria-label="Sekke">
+        <img src="assets/login/sekke-brand-mark-reverse.svg" width="32.7507" height="32.7507" alt="" />
+        <img src="assets/login/sekke-wordmark-reverse.svg" width="93.6822" height="25.8959" alt="" />
+      </div>
+      <h1>Redefina sua senha</h1>
+      <p>Recebemos uma solicitação para redefinir a senha da sua conta Sekke.</p>
+      <p>Clique no botão abaixo para criar uma nova senha.</p>
+      <a class="btn" id="redefinir" href="exemplo-redefinir-senha.html?estado=redefinir">Redefinir senha</a>
+      <p class="note">Se você não solicitou a redefinição, ignore este e-mail. Sua senha permanecerá a mesma.</p>
+      <hr />
+      <p class="sign">Equipe Sekke</p>
+    </article>
+
+    <p class="foot">© 2026 Sekke. Todos os direitos reservados.</p>
+  </div>
+</div>
+
+<script>
+const btn = document.getElementById("redefinir");
+if (window.parent !== window) window.parent.postMessage({ sekkeFlow: "email-redefinicao" }, "*");
+
+/* Animação dentro do menu (em loop): o cursor clica em "Redefinir senha" e o
+   fluxo segue para a tela de nova senha. */
+if (window.DemoCursor && DemoCursor.enabled()) (async () => {
+  await DemoCursor.whenVisible();
+  const c = DemoCursor();
+  await c.show();
+  await c.wait(600);
+  await c.moveTo(btn, "center");
+  btn.addEventListener("click", (e) => e.preventDefault(), { once: true });
+  await c.click(btn);
+  await c.hide();
+  DemoCursor.restart("redefinir", 200, "exemplo-redefinir-senha.html");
+})();
+</script>
+</body>
+</html>

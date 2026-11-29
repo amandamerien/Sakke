@@ -236,7 +236,7 @@ function report() {
   const estado = form.nome.value.trim() && form.email.value.trim() ? "preenchido" : "cadastro";
   window.parent.postMessage({ sekkeFlow: estado }, "*");
 }
-form.addEventListener("input", report);
+form.addEventListener("input", () => report());
 // ao clicar em "Criar conta": avisa se as senhas não forem iguais
 const senha2Field = form.senha2.closest(".field");
 const mismatchMsg = document.createElement("p");
@@ -248,11 +248,46 @@ form.addEventListener("submit", (e) => {
   if (form.senha.value !== form.senha2.value) { setMismatch(true); form.senha2.focus(); }
 });
 
-if (new URLSearchParams(location.search).get("estado") === "preenchido") {
-  form.nome.value = "Mariana Costa";
-  form.email.value = "mariana.costa@email.com";
-  cel.focus();
+/* Etapa "Cadastro preenchido": os campos são digitados um a um, como se alguém
+   estivesse preenchendo. Clicar na tela pula a animação. Com reduced-motion,
+   preenche tudo de uma vez. */
+let autofilling = false;
+const reportReal = report;
+report = () => { if (!autofilling) reportReal(); };
+function fillAll() {
+  const DADOS = [
+    [form.nome, "Mariana Costa"],
+    [form.email, "mariana.costa@email.com"],
+    [cel, "11987654321"],
+    [form.senha, "Sekke@2026"],
+    [form.senha2, "Sekke@2026"],
+  ];
+  const put = (input, v) => { input.value = v; input.dispatchEvent(new Event("input", { bubbles: true })); };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let stop = false;
+  const skip = () => { stop = true; };
+  document.addEventListener("pointerdown", skip, { once: true, capture: true });
+  const finish = () => {
+    DADOS.forEach(([input, v]) => put(input, v)); // garante tudo completo (inclusive se pulou)
+    autofilling = false;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    reportReal();
+  };
+  if (reduce) { autofilling = true; return finish(); }
+  autofilling = true;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  (async () => {
+    await wait(400);
+    for (const [input, v] of DADOS) {
+      if (stop) break;
+      input.focus();
+      for (let i = 1; i <= v.length && !stop; i++) { put(input, v.slice(0, i)); await wait(input.type === "password" ? 70 : 45 + Math.random() * 40); }
+      await wait(260);
+    }
+    finish();
+  })();
 }
+if (new URLSearchParams(location.search).get("estado") === "preenchido") fillAll();
 </script>
 </body>
 </html>

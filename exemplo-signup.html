@@ -109,6 +109,11 @@
     font: 500 16px/1.4 var(--sans); background: var(--texto-primario); color: var(--canvas); transition: background .15s, color .15s;
   }
   .submit:disabled { background: var(--desabilitado); color: var(--texto-desabilitado); cursor: not-allowed; }
+  .submit.is-loading { cursor: progress; display: grid; place-items: center; }
+  /* spinner pontilhado Sekke, escuro sobre o botão claro */
+  .spinner { display: block; width: 16px; height: 16px; filter: invert(1); animation: spin .8s steps(8) infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
   .submit:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
 
   .switch { text-align: center; padding: 4px 8px; font: 500 14px/1.5 var(--sans); color: var(--texto-secundario); }
@@ -359,14 +364,48 @@ form.addEventListener("input", () => {
     && form.email.validity.valid && form.senha.value === form.senha2.value;
   submit.disabled = !ok;
 });
-form.querySelectorAll(".toggle-pass").forEach((b) => b.addEventListener("click", () => {
+function showPassword(b, show) {
   const input = document.getElementById(b.dataset.for);
-  const show = input.type === "password";
   input.type = show ? "text" : "password";
   b.setAttribute("aria-pressed", show);
   b.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+}
+form.querySelectorAll(".toggle-pass").forEach((b) => b.addEventListener("click", () => {
+  showPassword(b, document.getElementById(b.dataset.for).type === "password"); report();
 }));
-form.addEventListener("submit", (e) => e.preventDefault());
+
+/* Fluxo "Acesso → Cadastro": etapas usadas no menu (?estado=cadastro, preenchido, ver-senha, loading) */
+const filled = () => [...form.querySelectorAll("input")].every((i) => i.value.trim());
+function report() {
+  if (window.parent === window) return;
+  const estado = submit.classList.contains("is-loading") ? "loading"
+    : filled() ? (form.querySelector('input[name^="senha"][type="text"]') ? "ver-senha" : "preenchido")
+    : "cadastro";
+  window.parent.postMessage({ sekkeFlow: estado }, "*");
+}
+function setLoading(on) {
+  submit.classList.toggle("is-loading", on);
+  submit.setAttribute("aria-busy", on);
+  submit.innerHTML = on ? '<img class="spinner" src="assets/login/spinner.svg" width="16" height="16" alt="Criando conta" />' : "Criar conta";
+}
+form.addEventListener("input", report);
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (submit.disabled || submit.classList.contains("is-loading")) return;
+  setLoading(true); report();
+  setTimeout(() => { setLoading(false); report(); }, 2500); // exemplo: aqui entraria a criação da conta
+});
+
+const estado = new URLSearchParams(location.search).get("estado");
+if (estado && estado !== "cadastro") {
+  form.nome.value = "Ana Souza";
+  form.email.value = "ana.souza@email.com";
+  cel.value = "(11) 98765-4321";
+  form.senha.value = form.senha2.value = "ug2428724";
+  form.dispatchEvent(new Event("input"));
+  if (estado === "ver-senha") form.querySelectorAll(".toggle-pass").forEach((b) => showPassword(b, true));
+  if (estado === "loading") setLoading(true);
+}
 </script>
 </body>
 </html>

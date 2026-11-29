@@ -132,6 +132,8 @@
     .page { padding: 48px 16px 32px; }
     .card { padding: 0; }
   }
+  .field-error { font-size: 14px; line-height: 1.5; color: var(--texto-erro); }
+  .field.has-error .input, .field.has-error .input:focus-within { border-color: var(--texto-erro); }
 </style>
 </head>
 <body>
@@ -212,9 +214,9 @@ cel.addEventListener("input", () => {
     : d.length > 2 ? "(" + d.slice(0, 2) + ") " + d.slice(2) : d.length ? "(" + d : "";
 });
 form.addEventListener("input", () => {
-  const ok = [...form.querySelectorAll("input")].every((i) => i.value.trim())
-    && form.email.validity.valid && form.senha.value === form.senha2.value;
-  submit.disabled = !ok;
+  // botão ativo assim que todos os campos tiverem algo digitado
+  submit.disabled = ![...form.querySelectorAll("input")].every((i) => i.value.trim());
+  if (form.senha.value === form.senha2.value) setMismatch(false);
 });
 function showPassword(b, show) {
   const input = document.getElementById(b.dataset.for);
@@ -235,7 +237,16 @@ function report() {
   window.parent.postMessage({ sekkeFlow: estado }, "*");
 }
 form.addEventListener("input", report);
-form.addEventListener("submit", (e) => e.preventDefault());
+// ao clicar em "Criar conta": avisa se as senhas não forem iguais
+const senha2Field = form.senha2.closest(".field");
+const mismatchMsg = document.createElement("p");
+mismatchMsg.className = "field-error"; mismatchMsg.textContent = "As senhas não são iguais."; mismatchMsg.hidden = true;
+senha2Field.appendChild(mismatchMsg);
+function setMismatch(on) { senha2Field.classList.toggle("has-error", on); mismatchMsg.hidden = !on; }
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (form.senha.value !== form.senha2.value) { setMismatch(true); form.senha2.focus(); }
+});
 
 if (new URLSearchParams(location.search).get("estado") === "preenchido") {
   form.nome.value = "Mariana Costa";

@@ -395,8 +395,9 @@ if ((!estado || estado === "login") && window.DemoCursor && DemoCursor.enabled()
   await c.moveTo(toggle, "center"); await c.click(toggle);
   await c.wait(700);
   await c.moveTo(submit); await c.click(submit);
-  await c.wait(900);
+  await c.wait(2600); // espera o loading terminar
   await c.hide();
+  DemoCursor.restart("login");
 })();
 </script>
 </body>

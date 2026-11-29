@@ -72,3 +72,8 @@ window.DemoCursor = function DemoCursor() {
 };
 // só anima dentro do menu e para quem não pediu menos movimento
 window.DemoCursor.enabled = () => window.parent !== window && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+// loop: espera um pouco, volta o destaque do menu para a etapa 01 e recomeça a tela do zero
+window.DemoCursor.restart = (first, delay = 1800) => setTimeout(() => {
+  window.parent.postMessage({ sekkeFlow: first }, "*");
+  location.replace(location.pathname + "?estado=" + first);
+}, delay);

@@ -140,6 +140,7 @@
   .fake-cursor svg { display: block; position: relative; z-index: 1; margin: 0; }
   .fake-click { position: absolute; left: -19px; top: -19px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #be93e4; background: rgba(190,147,228,.25); opacity: 0; }
 </style>
+<script src="assets/demo-cursor.js"></script>
 <script src="assets/flow-voltar.js" data-flow="cadastro"></script>
 </head>
 <body>
@@ -278,6 +279,8 @@ function fillAll(now) {
     autofilling = false;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     reportReal();
+    // dentro do menu, a animação recomeça do zero (loop)
+    if (window.DemoCursor && DemoCursor.enabled()) DemoCursor.restart("cadastro", 2200);
   };
   if (reduce) { autofilling = true; return finish(); }
   autofilling = true;

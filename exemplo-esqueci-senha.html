@@ -380,6 +380,7 @@ if ((!estado || estado === "esqueci") && window.DemoCursor && DemoCursor.enabled
   await c.moveTo(submit); await c.click(submit);
   await c.wait(1600);
   await c.hide();
+  DemoCursor.restart("esqueci", 2400);
 })();
 </script>
 </body>

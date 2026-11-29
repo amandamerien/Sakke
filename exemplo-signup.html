@@ -229,6 +229,7 @@
  * @param {string}  options.svg        Conteúdo do SVG em texto (usa no lugar de src)
  * @param {string}  options.fit        "contain" (SVG inteiro), "cover" (preenche cortando) ou "fill" (estica para a caixa) (padrão "contain")
  * @param {string}  options.color      Cor dos pontos (padrão: a cor do próprio SVG)
+ * @param {string}  options.anchor     Alinhamento vertical quando sobra ou corta: "top", "center" ou "bottom" (padrão "center")
  * @param {string}  options.background Cor do fundo; "transparent" para sobrepor a uma imagem (padrão "#FAF9FB")
  * @param {number}  options.speed      Velocidade da animação (padrão 1)
  * @param {string}  options.accent     Cor de destaque (padrão Lilac "#BE93E4")
@@ -237,7 +238,7 @@
  */
 function mountTexturaSignup(el, options = {}) {
   const o = {
-    src: "assets/sekke-textura-signup.svg", svg: "", fit: "contain", color: "", background: "#FAF9FB",
+    src: "assets/sekke-textura-signup.svg", svg: "", fit: "contain", anchor: "center", color: "", background: "#FAF9FB",
     speed: 1, accent: "#BE93E4", accentRate: 0.012, ...options,
   };
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -283,7 +284,8 @@ function mountTexturaSignup(el, options = {}) {
     kx = o.fit === "fill" ? fx : scale; ky = o.fit === "fill" ? fy : scale;
     if (o.fit === "fill") scale = Math.min(fx, fy);
     ox = (w - vb[2] * kx) / 2 - vb[0] * kx;
-    oy = (h - vb[3] * ky) / 2 - vb[1] * ky;
+    const ay = o.anchor === "top" ? 0 : o.anchor === "bottom" ? 1 : 0.5;
+    oy = (h - vb[3] * ky) * ay - vb[1] * ky;
   }
 
   function draw(now) {

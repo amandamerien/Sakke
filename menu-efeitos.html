@@ -75,7 +75,9 @@
   .sub a:hover, .examples a:hover { background: rgba(255,255,255,.05); color: var(--ink); }
   .sub a.current { background: rgba(255,255,255,.05); color: var(--ink); font-weight: 500; }
   .sub a[hidden] { display: none; }
-  .nav-ico { flex-shrink: 0; width: 18px; height: 18px; display: block; }
+  .nav-ico { flex-shrink: 0; width: 18px; height: 18px; display: block; transition: color .2s; }
+  /* item clicado (ativo): ícone em slate #6C5680 */
+  .sub a.current .nav-ico, .sub a:active .nav-ico, .examples a.current .nav-ico, .examples a:active .nav-ico { color: #6C5680; }
   .badge {
     margin-left: auto; min-width: 22px; height: 20px; padding: 0 7px; border-radius: 99px; display: inline-grid; place-items: center;
     background: #6B3A8F; color: #fff; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums;

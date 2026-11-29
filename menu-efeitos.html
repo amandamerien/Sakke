@@ -368,7 +368,7 @@
     <div class="g-section">
       <div class="g-grid g-first" id="overview">
         <div class="g-wide">
-          <div class="g-kicker">Visão geral</div>
+          <div class="g-kicker">Sobre o projeto</div>
           <p class="g-lead">A Sekke fornece infraestrutura para negócios lançarem e operarem seu próprio gateway de pagamentos. Este guia reúne os arquivos e critérios para aplicar a identidade em produto, documentação e comunicação.</p>
         </div>
       </div>
@@ -974,7 +974,7 @@ const crumb = document.getElementById("crumb-name");
 const chev = '<svg class="chev" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // Menu lateral: Introdução (conteúdo do Brand Guide)
-const INTRO = [["overview", "Visão geral"], ["who-we-are", "Quem somos"], ["what-we-stand-for", "Nossos princípios"]];
+const INTRO = [["overview", "Sobre o projeto"], ["who-we-are", "Quem somos"], ["what-we-stand-for", "Nossos princípios"]];
 const introGroup = document.createElement("div");
 introGroup.className = "group open";
 introGroup.innerHTML = '<button class="group-link">Introdução' + chev + '</button><div class="sub"><div>' +
@@ -985,7 +985,7 @@ const introLinks = [...introGroup.querySelectorAll("a")];
 const introIO = new IntersectionObserver(es => es.forEach(x => {
   if (!x.isIntersecting) return;
   introLinks.forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#" + x.target.id));
-}), { rootMargin: "-40% 0px -55% 0px" });
+}), { rootMargin: "-12% 0px -83% 0px" });
 INTRO.forEach(([id]) => introIO.observe(document.getElementById(id)));
 document.querySelector(".pager").addEventListener("pointerenter", () => {}, { once: true });
 
@@ -1445,6 +1445,11 @@ links.forEach(a => a.addEventListener("click", () => mobile() && document.body.c
   }, { rootMargin: "-40% 0px -55% 0px" }).observe(s));
   myLink.addEventListener("click", () => matchMedia("(max-width: 800px)").matches && document.body.classList.remove("mobile-open"));
 })();
+</script>
+<script>
+/* Ao entrar, a página abre sempre na capa */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+if (!location.hash) window.scrollTo(0, 0);
 </script>
 <script>
 /* Menu "Recursos" (fechado por enquanto): guarda Efeitos, Ferramentas e Exemplos

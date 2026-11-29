@@ -117,6 +117,10 @@
     .card { padding: 32px 24px; }
   }
   .is-hidden { display: none !important; }
+  /* etapa "link enviado": centralizada, com o check duplo pontilhado em lilac */
+  .sent { text-align: center; }
+  .sent .head { align-items: center; }
+  .sent-ico { display: block; color: var(--lilac); margin-bottom: 20px; }
   .switch.single .link-hover { color: var(--texto-secundario); }
   .switch.single .link-hover:hover { color: var(--texto-primario); text-decoration: none; }
 </style>
@@ -152,8 +156,9 @@
     </section>
 
     <!-- etapa 3: link enviado -->
-    <section class="step is-hidden" id="step-enviado">
+    <section class="step is-hidden sent" id="step-enviado">
       <div class="head">
+        <svg class="sent-ico" width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="16" cy="45" r="4.05518" fill="currentColor"></circle><circle cx="7" cy="36" r="4.05518" fill="currentColor"></circle><circle cx="24" cy="36" r="4.05518" fill="currentColor"></circle><circle cx="33" cy="28" r="4.05518" fill="currentColor"></circle><circle cx="42" cy="19" r="4.05518" fill="currentColor"></circle><circle cx="31" cy="45" r="4.05518" fill="currentColor"></circle><circle cx="40" cy="36" r="4.05518" fill="currentColor"></circle><circle cx="48" cy="28" r="4.05518" fill="currentColor"></circle><circle cx="57" cy="19" r="4.05518" fill="currentColor"></circle></svg>
         <h1>Verifique seu e-mail</h1>
         <p>Enviamos um link para redefinir sua senha.</p>
       </div>

@@ -36,10 +36,10 @@
     font: 400 16px/1.4 var(--sans); -webkit-font-smoothing: antialiased;
   }
 
-  .page { display: flex; min-height: 100vh; }
+  .page { display: flex; min-height: 100vh; padding: 32px; }
 
   /* ---------- Painel com foto + Textura Signup ---------- */
-  .aside { width: 746px; flex-shrink: 0; padding: 24px; display: flex; }
+  .aside { width: 698px; flex-shrink: 0; display: flex; }
   .hero {
     position: relative; flex: 1; overflow: hidden; border-radius: 16px;
     padding: 56px; display: flex; align-items: flex-end; min-height: 640px;
@@ -57,7 +57,7 @@
   .hero-copy p:last-child { font-size: 16px; line-height: 1.4; }
 
   /* ---------- Formulário ---------- */
-  .content { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 24px 56px; }
+  .content { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 0 0 56px; }
   .card {
     position: relative; width: 100%; padding: 48px 40px; border-radius: 24px; background: var(--elevado);
     display: flex; flex-direction: column; gap: 40px;
@@ -86,6 +86,17 @@
     font: 400 14px/1.5 var(--sans); color: var(--texto-primario);
   }
   .input input::placeholder { color: var(--texto-placeholder); opacity: 1; }
+  .input input { caret-color: var(--texto-primario); }
+  /* preenchimento automático do navegador: mantém o campo escuro e o texto branco */
+  .input input:-webkit-autofill,
+  .input input:-webkit-autofill:hover,
+  .input input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--texto-primario);
+    -webkit-box-shadow: 0 0 0 1000px var(--elevado) inset;
+    box-shadow: 0 0 0 1000px var(--elevado) inset;
+    transition: background-color 9999s ease-out 0s;
+  }
+  .input input:autofill { background: var(--elevado); color: var(--texto-primario); }
   .toggle-pass { display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 4px; opacity: .9; }
   .toggle-pass[aria-pressed="true"] { opacity: .45; }
   .toggle-pass:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
@@ -103,13 +114,13 @@
   .switch a:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
 
   /* ---------- Telas menores ---------- */
-  @media (max-width: 1180px) { .aside { width: 52%; } }
+  @media (max-width: 1180px) { .aside { width: 50%; } }
   @media (max-width: 900px) {
-    .page { flex-direction: column; }
-    .aside { width: 100%; padding: 16px 16px 0; }
+    .page { flex-direction: column; padding: 16px; }
+    .aside { width: 100%; }
     .hero { min-height: 420px; padding: 32px; }
     .hero h1 { font-size: 36px; }
-    .content { padding: 24px 16px 40px; }
+    .content { padding: 16px 0 24px; }
     .card { padding: 40px 24px; }
   }
 </style>

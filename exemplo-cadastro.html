@@ -304,10 +304,10 @@ function cursorIntro() {
   const from = [innerWidth * 0.78, innerHeight * 0.9], to = [r.left + 64, r.top + r.height / 2];
   const T = (p, s = 1) => `translate(${p[0]}px, ${p[1]}px) scale(${s})`;
   cur.style.transform = T(from);
-  const move = cur.animate([{ transform: T(from), opacity: 0 }, { transform: T(from), opacity: 1, offset: .15 }, { transform: T(to) }],
+  const move = cur.animate([{ transform: T(from), opacity: 0 }, { transform: T(from), opacity: 1, offset: .15 }, { transform: T(to), opacity: 1 }],
     { duration: 1500, delay: 500, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" });
   move.finished.then(() => {
-    cur.animate([{ transform: T(to) }, { transform: T(to, .82) }, { transform: T(to) }], { duration: 220, fill: "forwards" });
+    cur.animate([{ transform: T(to), opacity: 1 }, { transform: T(to, .82), opacity: 1 }, { transform: T(to), opacity: 1 }], { duration: 220, fill: "forwards" });
     cur.querySelector(".fake-click").animate([{ transform: "scale(.2)", opacity: .7 }, { transform: "scale(1.6)", opacity: 0 }], { duration: 500, easing: "ease-out" });
     setTimeout(() => {
       form.nome.focus();

@@ -239,15 +239,14 @@ form.querySelectorAll(".toggle-pass").forEach((b) => b.addEventListener("click",
 }));
 
 /* Fluxo "Acesso → Cadastro": etapas usadas no menu
-   cadastro → preenchendo → preenchido → ver-senha → loading → (tela de código) */
+   cadastro → preenchido → ver-senha → loading → (tela de código) */
 const PAGINA_CODIGO = "exemplo-cadastro-codigo.html";
 const filled = () => [...form.querySelectorAll("input")].every((i) => i.value.trim());
 function report() {
   if (window.parent === window) return;
-  const algum = [...form.querySelectorAll("input")].some((i) => i.value.trim());
   const estado = submit.classList.contains("is-loading") ? "loading"
     : filled() ? (form.querySelector('input[name^="senha"][type="text"]') ? "ver-senha" : "preenchido")
-    : algum ? "preenchendo" : "cadastro";
+    : "cadastro"; // enquanto preenche, continua na etapa 01
   window.parent.postMessage({ sekkeFlow: estado }, "*");
 }
 form.addEventListener("input", () => report());
@@ -296,9 +295,7 @@ async function animar() {
 
 const estadoInicial = new URLSearchParams(location.search).get("estado");
 if (estadoInicial === "cadastro" && window.DemoCursor && DemoCursor.enabled()) animar();
-else if (estadoInicial === "preenchendo") {
-  put(form.nome, "Amanda Merien"); put(form.email, "amanda@sekke.com"); cel.focus();
-} else if (["preenchido", "ver-senha", "loading"].includes(estadoInicial)) {
+else if (["preenchido", "ver-senha", "loading"].includes(estadoInicial)) {
   DADOS.forEach(([input, v]) => put(input, v));
   if (estadoInicial !== "preenchido") toggles.forEach((t) => showPassword(t, true));
   if (estadoInicial === "loading") setLoading(true);

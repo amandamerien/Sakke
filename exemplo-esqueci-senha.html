@@ -374,6 +374,7 @@ if (estado === "enviado") showSent(true);
 /* Etapa 01 dentro do menu: um cursor clica no e-mail, digita e clica em
    "Enviar link"; a tela passa para "Link enviado". As etapas do menu acompanham. */
 if ((!estado || estado === "esqueci") && window.DemoCursor && DemoCursor.enabled()) (async () => {
+  await DemoCursor.whenVisible();
   const c = DemoCursor();
   await c.show();
   await c.moveTo(email); await c.click(email); await c.type(email, "amanda@sekke.com");

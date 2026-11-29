@@ -333,7 +333,7 @@ function cursorIntro() {
 }
 const estadoInicial = new URLSearchParams(location.search).get("estado");
 if (estadoInicial === "preenchido") fillAll();
-else if (estadoInicial === "cadastro" && window.parent !== window && !matchMedia("(prefers-reduced-motion: reduce)").matches) cursorIntro();
+else if (estadoInicial === "cadastro" && window.parent !== window && !matchMedia("(prefers-reduced-motion: reduce)").matches) DemoCursor.whenVisible().then(cursorIntro);
 </script>
 </body>
 </html>

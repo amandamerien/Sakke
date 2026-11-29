@@ -1057,8 +1057,13 @@ function showView(id) {
   if (id) {
     window.scrollTo(0, 0);
     introLinks.forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#" + id));
-    document.getElementById(id).querySelectorAll(".flow-stage iframe").forEach(f => {
-      const st = f.parentElement; f.style.transform = "scale(" + st.clientWidth / 1440 + ")";
+    document.getElementById(id).querySelectorAll(".flow").forEach(flow => {
+      const f = flow.querySelector(".flow-stage iframe"), st = f.parentElement;
+      f.style.transform = "scale(" + st.clientWidth / 1440 + ")";
+      // ao abrir o fluxo, a animação recomeça da etapa 01
+      const steps = [...flow.querySelectorAll(".flow-step")];
+      steps.forEach((x, i) => { x.classList.toggle("on", i === 0); x.setAttribute("aria-pressed", i === 0); });
+      if (steps[0]) f.src = flow.dataset.page + "?estado=" + steps[0].dataset.estado;
     });
   }
 }

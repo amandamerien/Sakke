@@ -77,3 +77,9 @@ window.DemoCursor.restart = (first, delay = 1800) => setTimeout(() => {
   window.parent.postMessage({ sekkeFlow: first }, "*");
   location.replace(location.pathname + "?estado=" + first);
 }, delay);
+// espera a tela estar visível (no menu, os fluxos escondidos têm tamanho zero)
+window.DemoCursor.whenVisible = () => new Promise((res) => {
+  const ok = () => innerWidth > 0 && innerHeight > 0 && document.body.getBoundingClientRect().width > 0;
+  if (ok()) return res();
+  const t = setInterval(() => { if (ok()) { clearInterval(t); setTimeout(res, 300); } }, 200);
+});

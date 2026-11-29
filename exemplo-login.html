@@ -388,6 +388,7 @@ if (estado && estado !== "login") {
 /* Etapa 01 dentro do menu: um cursor clica no e-mail, digita, vai para a senha,
    mostra a senha e clica em "Acessar plataforma". As etapas do menu acompanham. */
 if ((!estado || estado === "login") && window.DemoCursor && DemoCursor.enabled()) (async () => {
+  await DemoCursor.whenVisible();
   const c = DemoCursor();
   await c.show();
   await c.moveTo(email); await c.click(email); await c.type(email, "amanda@sekke.com");

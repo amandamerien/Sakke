@@ -1,7 +1,7 @@
 /*
   Botão "Voltar" das telas de fluxo quando abertas em "Testar como usuário".
   Fica no canto superior esquerdo e leva de volta ao fluxo no menu.
-  Uso: <script src="assets/flow-voltar.js" data-flow="login"></script>
+  Uso: incluir este arquivo no head com data-flow="login" (id do fluxo no menu).
   Dentro do menu (iframe) não aparece.
 */
 (() => {

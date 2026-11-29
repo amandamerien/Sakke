@@ -11,7 +11,8 @@
 <!--
   Fluxo "Acesso → Cadastro", parte 2 (Figma Sakke): código de verificação.
   Estados: ?estado=codigo (vazio) · codigo-preenchido · codigo-invalido · criada.
-  Código de exemplo que funciona: 482913. Qualquer outro mostra "Código inválido".
+  Em "Testar como usuário" qualquer código de 6 dígitos passa. No menu, a animação
+  mostra um código errado (erro) e depois o certo, 482913.
   Fundo: Onboarding Effect. PP Neue Montreal é usada quando estiver instalada; senão, Geist.
 -->
 <style>
@@ -397,7 +398,10 @@ form.addEventListener("submit", (e) => {
   setLoading(true);
   setTimeout(() => {                       // exemplo: aqui entraria a verificação no servidor
     setLoading(false);
-    if (code() === CODIGO_CERTO) { showCriada(true); report("criada"); }
+    // "Testar como usuário": é só um teste (nenhum e-mail é enviado), então qualquer
+    // código de 6 dígitos passa. Só a animação do menu mostra o "Código inválido".
+    const teste = window.parent === window;
+    if (teste || code() === CODIGO_CERTO) { showCriada(true); report("criada"); }
     else { setInvalid(true); report("codigo-invalido"); }
   }, 1200);
 });

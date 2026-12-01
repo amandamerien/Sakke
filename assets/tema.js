@@ -25,7 +25,7 @@ html[data-tema="light"] {
   --texto-desabilitado: #a5a1aa; --texto-erro: #b92934; --lilac: #6c5680;
   color-scheme: light;
 }
-html[data-tema="light"] .card { border: 1px solid #e6e4e7; box-shadow: 0 1px 2px rgba(13,13,13,.04), 0 8px 24px rgba(13,13,13,.04); }
+html[data-tema="light"] main.card { border: 1px solid #e6e4e7; box-shadow: 0 1px 2px rgba(13,13,13,.04), 0 8px 24px rgba(13,13,13,.04); }
 html[data-tema="light"] .submit:not(:disabled), html[data-tema="light"] .btn { color: #faf9fb; }
 html[data-tema="light"] .ico-lock { color: #84828e; }
 html[data-tema="light"] .input:focus-within .ico-lock { color: #6c5680; }

@@ -227,6 +227,12 @@
   }
   .tema-dash:hover { background: rgba(255,255,255,.12); color: var(--ink); }
   .tema-dash:focus-visible { outline: 2px solid #be93e4; outline-offset: 2px; }
+  /* uma seção por vez (troca pelo menu) */
+  .pagina-off { display: none !important; }
+  body.on-intro .crumb { display: none; }
+  /* lua/sol só faz sentido nas telas dos fluxos */
+  .tema-dash { display: none !important; }
+  body.on-login .tema-dash { display: grid !important; }
   /* seletor Escuro / Claro dos efeitos com duas versões */
   .theme-seg { display: inline-flex; gap: 2px; margin-top: 16px; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.06); }
   .theme-seg button { height: 30px; padding: 0 14px; border-radius: 7px; font-size: 13px; color: var(--ink-3); transition: background .2s, color .2s; }
@@ -1638,6 +1644,42 @@ if (!location.hash) window.scrollTo(0, 0);
   const toggle = more.querySelector(".more-toggle");
   const setOpen = open => { more.classList.toggle("open", open); toggle.setAttribute("aria-expanded", open); };
   toggle.onclick = () => setOpen(!more.classList.contains("open"));
+})();
+</script>
+<script>
+/* Navegação por telas: cada item do menu mostra só a sua seção. A página não
+   rola de uma seção para a outra; troca-se clicando no menu. */
+(() => {
+  const intro = document.querySelector(".intro");
+  const paginas = () => [intro, ...document.querySelectorAll("section.effect, section.tool")];
+  const achar = id => (id && id !== "overview" && document.querySelector("section.effect#" + CSS.escape(id) + ", section.tool#" + CSS.escape(id))) || intro;
+  function abrir(id) {
+    if (FLOW_IDS.includes(id)) return showView(id); // fluxos têm a própria tela
+    const alvo = achar(id);
+    if (document.body.classList.contains("on-login")) showView(null);
+    paginas().forEach(p => p.classList.toggle("pagina-off", p !== alvo));
+    const naIntro = alvo === intro;
+    document.body.classList.toggle("on-intro", naIntro);
+    const ativo = naIntro ? "overview" : alvo.id;
+    document.querySelectorAll(".sidebar a[href^='#']").forEach(a => a.classList.toggle("current", a.getAttribute("href") === "#" + ativo));
+    const link = document.querySelector(".sidebar a[href='#" + ativo + "']");
+    if (!naIntro && link) {
+      document.getElementById("crumb-name").textContent = link.dataset.name || link.textContent.trim();
+      const grupo = document.getElementById("crumb-name").previousSibling;
+      if (grupo && grupo.nodeType === 3) grupo.textContent = alvo.classList.contains("tool") ? "Ferramentas / " : "Efeitos / ";
+    }
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest(".sidebar a[href^='#']");
+    if (!a) return;
+    const id = a.getAttribute("href").slice(1);
+    if (FLOW_IDS.includes(id)) return; // o clique nos fluxos já é tratado acima
+    e.preventDefault();
+    history.replaceState(null, "", id ? "#" + id : location.pathname);
+    abrir(id);
+  });
+  if (!FLOW_IDS.includes(location.hash.slice(1))) abrir(location.hash.slice(1));
 })();
 </script>
 </body>

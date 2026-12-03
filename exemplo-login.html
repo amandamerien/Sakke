@@ -122,7 +122,7 @@
     .card { padding: 32px 24px; }
   }
 </style>
-<script src="assets/demo-cursor.js"></script>
+<script src="assets/demo-cursor.js?v=2"></script>
 <script src="assets/tema.js"></script>
 <script src="assets/flow-voltar.js" data-flow="login"></script>
 </head>
@@ -358,7 +358,12 @@ function report() {
   window.parent.postMessage({ sekkeFlow: estado }, "*");
 }
 function showPassword(show) {
+  // trocar o type de um campo em foco faz o navegador rolar até ele (inclusive a página que embute
+  // esta tela num iframe); tira o foco antes e devolve sem rolar
+  const focado = document.activeElement === senha;
+  if (focado) senha.blur();
   senha.type = show ? "text" : "password";
+  if (focado) senha.focus({ preventScroll: true });
   toggle.setAttribute("aria-pressed", show);
   toggle.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
   toggleImg.src = show ? "assets/login/view.svg" : "assets/signup/view-off-slash.svg";

@@ -51,11 +51,11 @@ window.DemoCursor = function DemoCursor() {
       cur.querySelector(".demo-click").animate([{ transform: "scale(.2)", opacity: 0.9 }, { transform: "scale(1.8)", opacity: 0 }],
         { duration: 650, easing: "ease-out" });
       await wait(130);
-      if (el.tagName === "INPUT") el.focus(); else el.click();
+      if (el.tagName === "INPUT") el.focus({ preventScroll: true }); else el.click();
       await wait(250);
     },
     async type(input, text) {
-      input.focus();
+      input.focus({ preventScroll: true });
       for (let i = 1; i <= text.length; i++) {
         input.value = text.slice(0, i);
         input.dispatchEvent(new Event("input", { bubbles: true }));

@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
 <!--
   Fluxo "Account Setup" do Figma (Sakke): diagnóstico gratuito antes da conta.
-  Entrada (benefícios) → 6 perguntas de escolha única → dados de contato → enviado.
+  Entrada (foto à esquerda, benefícios à direita) → 6 perguntas de escolha única → dados de contato → enviado.
   Estados: ?estado=entrada · p1 … p6 · contato · enviado.
   PP Neue Montreal é usada quando estiver instalada; senão, Geist. Rótulos em DM Mono.
 -->
@@ -67,7 +67,12 @@
   .beneficios .ico svg { width: 16px; height: 16px; display: block; }
   .cta { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
   .cta p { text-align: center; font-size: 14px; line-height: 1.5; color: var(--texto-placeholder); }
-  .entrada-img { background: #2a2131 url("assets/account/retrato.webp") center / cover no-repeat; }
+  .entrada-img { position: relative; background: #1a1720 url("assets/account/retrato.webp") center / cover no-repeat; }
+  /* legenda técnica no canto da foto (Figma: SEKKE ® . SYS-001 · PAYMENT INFRASTRUCTURE · V.01) */
+  .selo { position: absolute; left: 51px; bottom: 54px; display: flex; align-items: center; gap: 22px; }
+  .selo img { display: block; width: 56px; height: 56px; }
+  .selo-txt { display: flex; flex-direction: column; font: 500 9.17px/12px var(--mono); letter-spacing: .08em; color: #a5a1aa; white-space: nowrap; }
+  .selo-v { margin-top: 14px; }
 
   /* ---------- Perguntas e contato ---------- */
   .passo { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
@@ -140,6 +145,12 @@
 
 <!-- Entrada: benefícios -->
 <section class="entrada" id="tela-entrada">
+  <div class="entrada-img" role="img" aria-label="Retrato em preto e branco com luz lilás">
+    <div class="selo" aria-hidden="true">
+      <img src="assets/sekke-brand-mark-reverse.svg" width="56" height="56" alt="" />
+      <div class="selo-txt"><span>SEKKE ® . SYS-001</span><span>PAYMENT INFRASTRUCTURE</span><span class="selo-v">V.01 ..................</span></div>
+    </div>
+  </div>
   <div class="entrada-txt">
     <div class="coluna">
       <div class="logo" aria-label="Sekke">
@@ -163,7 +174,6 @@
       </div>
     </div>
   </div>
-  <div class="entrada-img" role="img" aria-label="Retrato em retícula lilás"></div>
 </section>
 
 <!-- Perguntas, contato e enviado -->

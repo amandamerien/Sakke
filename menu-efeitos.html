@@ -463,6 +463,16 @@
       <a class="flow-open" href="exemplo-cadastro.html">Testar como usuário ↗</a>
     </div>
   </section>
+  <section class="view-login" id="account-setup" hidden>
+    <div class="view-head">
+      <h1>Account Setup</h1>
+    </div>
+    <div class="flow" data-page="exemplo-account-setup.html">
+      <div class="flow-steps" role="group" aria-label="Etapas do Account Setup"><button type="button" class="flow-step on" data-estado="entrada" aria-pressed="true"><span class="flow-num">01</span>Entrada</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="p1" aria-pressed="false"><span class="flow-num">02</span>Estágio</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="p2" aria-pressed="false"><span class="flow-num">03</span>Origem</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="p3" aria-pressed="false"><span class="flow-num">04</span>Segmento</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="p4" aria-pressed="false"><span class="flow-num">05</span>Volume</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="p5" aria-pressed="false"><span class="flow-num">06</span>Liquidação</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="p6" aria-pressed="false"><span class="flow-num">07</span>Prazo</button><span class="flow-arrow" aria-hidden="true">→</span><button type="button" class="flow-step" data-estado="contato" aria-pressed="false"><span class="flow-num">08</span>Contato</button></div>
+      <div class="flow-stage"><iframe title="Account Setup (interativo)" src="exemplo-account-setup.html?estado=entrada"></iframe></div>
+      <a class="flow-open" href="exemplo-account-setup.html">Testar como usuário ↗</a>
+    </div>
+  </section>
   <div class="crumb">Efeitos / <b id="crumb-name"></b></div>
 </main>
 
@@ -1056,7 +1066,7 @@ const navIcon = k => '<svg class="nav-ico" viewBox="0 0 64 64" fill="none" aria-
 const INTRO = [["overview", "Sobre o projeto", "info"]];
 // Cadastro: user-add-01 (pontilhado, brand kit)
 NAV_ICON.userAdd = '<circle cx="25.4" cy="4.8" r="4.05518" fill="currentColor"/> <circle cx="34.9" cy="11.8" r="4.05518" fill="currentColor"/> <circle cx="31.3" cy="23.1" r="4.05518" fill="currentColor"/> <circle cx="19.4" cy="23.1" r="4.05518" fill="currentColor"/> <circle cx="15.8" cy="11.8" r="4.05518" fill="currentColor"/> <circle cx="4.1" cy="56.6" r="4.05518" fill="currentColor"/> <circle cx="6.9" cy="45.9" r="4.05518" fill="currentColor"/> <circle cx="14.7" cy="38.1" r="4.05518" fill="currentColor"/> <circle cx="25.4" cy="35.2" r="4.05518" fill="currentColor"/> <circle cx="48.1" cy="47.4" r="4.05518" fill="currentColor"/> <circle cx="59.9" cy="47.4" r="4.05518" fill="currentColor"/> <circle cx="36.3" cy="47.4" r="4.05518" fill="currentColor"/> <circle cx="48.1" cy="59.2" r="4.05518" fill="currentColor"/> <circle cx="48.1" cy="35.5" r="4.05518" fill="currentColor"/>';
-const FLOWS = [["login", "Login", "user"], ["esqueci-senha", "Esqueci a senha", "lock"], ["cadastro", "Cadastro", "userAdd"]];
+const FLOWS = [["login", "Login", "user"], ["esqueci-senha", "Esqueci a senha", "lock"], ["cadastro", "Cadastro", "userAdd"], ["account-setup", "Account Setup", "list"]];
 const linkHTML = ([id, name, ic]) => '<a href="#' + id + '" data-name="' + name + '">' + navIcon(ic) + name + "</a>";
 const introGroup = document.createElement("div");
 introGroup.className = "group open";

@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sekke design — Account Setup</title>
+<link rel="icon" type="image/svg+xml" href="assets/sekke-brand-mark-reverse.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
+<!--
+  Fluxo "Account Setup" do Figma (Sakke): diagnóstico gratuito antes da conta.
+  Entrada (benefícios) → 6 perguntas de escolha única → dados de contato → enviado.
+  Estados: ?estado=entrada · p1 … p6 · contato · enviado.
+  PP Neue Montreal é usada quando estiver instalada; senão, Geist. Rótulos em DM Mono.
+-->
+<style>
+  :root {
+    --canvas: #121113;
+    --elevado: #151416;
+    --superficie: #211f26;
+    --desabilitado: #211f26;
+    --border-sutil: #29272a;
+    --border-padrao: #3f384d;
+    --acao: #583073;
+    --acao-hover: #6b3a8f;
+    --texto-primario: #faf9fb;
+    --texto-secundario: #a5a1aa;
+    --texto-placeholder: #84828e;
+    --texto-desabilitado: #57525b;
+    --lilac: #be93e4;
+    --progresso: #4e4563;
+    --sans: "PP Neue Montreal", Geist, ui-sans-serif, system-ui, sans-serif;
+    --mono: "DM Mono", ui-monospace, monospace;
+  }
+  html[data-tema="light"] { --superficie: #f1f0ef; --progresso: #6c5680; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--canvas); color: var(--texto-primario); font: 400 16px/1.4 var(--sans); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .is-hidden { display: none !important; }
+  .logo { display: flex; align-items: center; gap: 12.567px; }
+  .logo img { display: block; }
+  .kicker { font: 500 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--lilac); }
+
+  .submit {
+    width: 100%; height: 54px; padding: 0 24px; border-radius: 6px; display: grid; place-items: center;
+    font: 500 16px/1.4 var(--sans); background: var(--acao); color: #faf9fb; transition: background .15s, color .15s;
+  }
+  .submit:hover:not(:disabled) { background: var(--acao-hover); }
+  .submit:disabled { background: var(--desabilitado); color: var(--texto-desabilitado); cursor: not-allowed; }
+  .submit:focus-visible, .opcao:focus-visible, .voltar:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+  .spinner { display: block; width: 16px; height: 16px; animation: spin .8s steps(8) infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+
+  /* ---------- Entrada: benefícios + retrato em retícula ---------- */
+  .entrada { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 1fr 1fr; }
+  .entrada-txt { display: flex; align-items: center; padding: 48px 120px; }
+  .coluna { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 48px; }
+  .entrada h1 { margin-top: 12px; font-weight: 500; font-size: 48px; line-height: 1.1; letter-spacing: -0.96px; }
+  .entrada .sub { margin-top: 12px; font-size: 16px; line-height: 1.4; color: var(--texto-secundario); }
+  .beneficios { margin-top: 40px; list-style: none; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .beneficios li { display: flex; gap: 16px; align-items: center; font-size: 16px; line-height: 1.4; color: var(--texto-secundario); }
+  .beneficios .ico { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--superficie); border: 1px solid var(--border-sutil); color: var(--lilac); }
+  html[data-tema="light"] .beneficios .ico { color: #6c5680; }
+  .beneficios .ico svg { width: 16px; height: 16px; display: block; }
+  .cta { margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
+  .cta p { text-align: center; font-size: 14px; line-height: 1.5; color: var(--texto-placeholder); }
+  .entrada-img { background: #2a2131 url("assets/account/retrato.webp") center / cover no-repeat; }
+
+  /* ---------- Perguntas e contato ---------- */
+  .passo { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  .progresso { height: 10px; background: var(--border-sutil); }
+  .progresso span { display: block; height: 100%; background: var(--progresso); transition: width .45s cubic-bezier(.2,.7,.2,1); }
+  .topo { display: flex; align-items: center; justify-content: space-between; padding: 44px 136px 0; }
+  .contador { font: 500 12px/1.4 var(--mono); color: var(--texto-placeholder); letter-spacing: .04em; }
+  .meio { flex: 1; display: grid; place-items: center; padding: 48px 24px; }
+  .bloco { width: 100%; max-width: 455px; display: flex; flex-direction: column; }
+  .bloco .kicker { font-size: 10px; text-align: center; }
+  .bloco h2 { margin-top: 6px; font-weight: 500; font-size: 32px; line-height: 1.15; letter-spacing: -0.32px; text-align: center; text-wrap: balance; }
+  .opcoes { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .opcao {
+    width: 100%; min-height: 68px; padding: 14px 20px 14px 16px; border-radius: 16px; border: 1px solid var(--border-sutil);
+    display: flex; align-items: center; gap: 12px; text-align: left; font-size: 16px; line-height: 1.4; color: var(--texto-primario);
+    transition: border-color .15s, background .15s;
+  }
+  .opcao:hover { border-color: var(--border-padrao); }
+  .tecla {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center;
+    background: var(--superficie); border: 1px solid var(--border-padrao); font: 500 12px/1 var(--mono); color: var(--texto-secundario);
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .opcao.on .tecla { background: var(--acao); border-color: var(--lilac); color: #faf9fb; }
+  .acoes { margin-top: 24px; display: flex; gap: 16px; align-items: center; }
+  .acoes .submit { flex: 1; }
+  .voltar { flex: 0 0 auto; width: 97px; height: 54px; border-radius: 6px; font: 500 16px/1.4 var(--sans); color: var(--texto-primario); transition: background .15s; }
+  .voltar:hover { background: rgba(255,255,255,.05); }
+  html[data-tema="light"] .voltar:hover { background: rgba(18,17,19,.05); }
+  .ajuda { padding: 0 24px 24px; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 12px; color: var(--texto-placeholder); }
+  .ajuda svg { width: 16px; height: 16px; display: block; color: var(--texto-placeholder); }
+  .ajuda b { font-weight: 500; color: var(--texto-primario); }
+
+  /* contato */
+  .campos { margin-top: 32px; display: flex; flex-direction: column; gap: 18px; }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field label { font-size: 16px; line-height: 1.4; }
+  .input {
+    display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 53px; background: var(--elevado);
+    border: 1px solid var(--border-sutil); border-radius: 12px; box-shadow: 0 1px 2px rgba(13,13,13,.04); transition: border-color .15s;
+  }
+  .input:hover { border-color: var(--border-padrao); }
+  .input:focus-within { border-color: var(--lilac); }
+  .ico-lock { flex-shrink: 0; display: block; width: 16px; height: 16px; color: #7c7a85; transition: color .2s; }
+  .input:focus-within .ico-lock { color: #6c5680; }
+  .input input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; padding: 0; font: 400 14px/1.5 var(--sans); color: var(--texto-primario); caret-color: var(--texto-primario); }
+  .input input::placeholder { color: var(--texto-placeholder); opacity: 1; }
+  .input input:-webkit-autofill { -webkit-text-fill-color: var(--texto-primario); -webkit-box-shadow: 0 0 0 1000px var(--elevado) inset; transition: background-color 9999s ease-out 0s; }
+
+  /* enviado (fim do diagnóstico) */
+  .enviado { text-align: center; align-items: center; }
+  .enviado .sent-ico { color: var(--lilac); margin-bottom: 20px; }
+  html[data-tema="light"] .enviado .sent-ico { color: #6c5680; }
+  .enviado p { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--texto-placeholder); max-width: 360px; }
+  .enviado .submit { margin-top: 32px; }
+
+  @media (max-width: 900px) {
+    .entrada { grid-template-columns: 1fr; }
+    .entrada-img { display: none; }
+    .entrada-txt { padding: 56px 24px; }
+    .entrada h1 { font-size: 36px; }
+    .topo { padding: 32px 24px 0; }
+  }
+</style>
+<script src="assets/demo-cursor.js"></script>
+<script src="assets/tema.js"></script>
+<script src="assets/flow-voltar.js" data-flow="account-setup"></script>
+</head>
+<body>
+
+<!-- Entrada: benefícios -->
+<section class="entrada" id="tela-entrada">
+  <div class="entrada-txt">
+    <div class="coluna">
+      <div class="logo" aria-label="Sekke">
+        <img src="assets/login/sekke-brand-mark-reverse.svg" width="33" height="33" alt="" />
+        <img src="assets/login/sekke-wordmark-reverse.svg" width="94" height="26" alt="" />
+      </div>
+      <div>
+        <div class="kicker">Diagnóstico gratuito &nbsp;·&nbsp; 4 minutos</div>
+        <h1>Sua plataforma atual limita o crescimento da sua operação?</h1>
+        <p class="sub">Responda algumas perguntas e receba um diagnóstico das limitações da sua estrutura e do impacto delas sobre o volume processado.</p>
+        <ul class="beneficios">
+          <li><span class="ico" aria-hidden="true"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"> <circle cx="6" cy="6" r="4.05518" fill="currentColor"/> <circle cx="6" cy="19" r="4.05518" fill="currentColor"/> <circle cx="6" cy="32" r="4.05518" fill="currentColor"/> <circle cx="6" cy="45" r="4.05518" fill="currentColor"/> <circle cx="6" cy="58" r="4.05518" fill="currentColor"/> <circle cx="26" cy="6" r="4.05518" fill="currentColor"/> <circle cx="26" cy="19" r="4.05518" fill="currentColor"/> <circle cx="26" cy="32" r="4.05518" fill="currentColor"/> <circle cx="26" cy="45" r="4.05518" fill="currentColor"/> <circle cx="26" cy="58" r="4.05518" fill="currentColor"/> <circle cx="39" cy="18" r="4.05518" fill="currentColor"/> <circle cx="49" cy="29" r="4.05518" fill="currentColor"/> <circle cx="58" cy="41" r="4.05518" fill="currentColor"/> <circle cx="39" cy="58" r="4.05518" fill="currentColor"/> <circle cx="51" cy="58" r="4.05518" fill="currentColor"/> </svg></span>Dashboard com a sua identidade, da tipografia às cores, como se fosse feita pelo seu time</li>
+          <li><span class="ico" aria-hidden="true"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"> <circle cx="32" cy="6" r="4.05518" fill="currentColor"/> <circle cx="18" cy="16" r="4.05518" fill="currentColor"/> <circle cx="46" cy="16" r="4.05518" fill="currentColor"/> <circle cx="6" cy="25" r="4.05518" fill="currentColor"/> <circle cx="58" cy="25" r="4.05518" fill="currentColor"/> <circle cx="18" cy="34" r="4.05518" fill="currentColor"/> <circle cx="46" cy="34" r="4.05518" fill="currentColor"/> <circle cx="32" cy="43" r="4.05518" fill="currentColor"/> <circle cx="8" cy="40" r="4.05518" fill="currentColor"/> <circle cx="20" cy="50" r="4.05518" fill="currentColor"/> <circle cx="32" cy="58" r="4.05518" fill="currentColor"/> <circle cx="44" cy="50" r="4.05518" fill="currentColor"/> <circle cx="56" cy="40" r="4.05518" fill="currentColor"/> </svg></span>Ofereça tudo em um só lugar: área de membros, aplicativo, painel de afiliados, splits e recorrência</li>
+          <li><span class="ico" aria-hidden="true"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"> <circle cx="59" cy="39" r="4.05518" fill="currentColor"/> <circle cx="52" cy="52" r="4.05518" fill="currentColor"/> <circle cx="39" cy="59" r="4.05518" fill="currentColor"/> <circle cx="25" cy="59" r="4.05518" fill="currentColor"/> <circle cx="5" cy="39" r="4.05518" fill="currentColor"/> <circle cx="12" cy="12" r="4.05518" fill="currentColor"/> <circle cx="39" cy="5" r="4.05518" fill="currentColor"/> <circle cx="52" cy="12" r="4.05518" fill="currentColor"/> <circle cx="59" cy="25" r="4.05518" fill="currentColor"/> <circle cx="25" cy="24" r="4.05518" fill="currentColor"/> <circle cx="39" cy="40" r="4.05518" fill="currentColor"/> </svg></span>Venda sem fronteira, com checkout nacional e global no mesmo sistema</li>
+          <li><span class="ico" aria-hidden="true"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none"><path d="M10.0049 11.6172C10.4246 11.6174 10.7646 11.9581 10.7646 12.3779C10.7646 12.7977 10.4246 13.1384 10.0049 13.1387C9.58496 13.1387 9.24415 12.7979 9.24414 12.3779C9.24414 11.958 9.58496 11.6172 10.0049 11.6172ZM11.6211 10.001C12.0408 10.0012 12.3809 10.3419 12.3809 10.7617C12.3808 11.1815 12.0408 11.5222 11.6211 11.5225C11.2012 11.5225 10.8604 11.1816 10.8604 10.7617C10.8604 10.3418 11.2012 10.001 11.6211 10.001ZM3.04785 8.38281C3.46778 8.38281 3.80859 8.72363 3.80859 9.14355C3.80859 9.56348 3.46777 9.9043 3.04785 9.9043C2.62809 9.90411 2.28809 9.56336 2.28809 9.14355C2.28809 8.72374 2.62809 8.383 3.04785 8.38281ZM5.33594 8.38281C5.75575 8.38294 6.0957 8.72371 6.0957 9.14355C6.0957 9.56339 5.75575 9.90417 5.33594 9.9043C4.91601 9.9043 4.5752 9.56348 4.5752 9.14355C4.5752 8.72363 4.91601 8.38281 5.33594 8.38281ZM7.62305 8.38281C8.04297 8.38281 8.38379 8.72363 8.38379 9.14355C8.38378 9.56348 8.04297 9.9043 7.62305 9.9043C7.2032 9.90421 6.86329 9.56342 6.86328 9.14355C6.86328 8.72368 7.20319 8.3829 7.62305 8.38281ZM9.91113 8.38281C10.3309 8.38305 10.6709 8.72377 10.6709 9.14355C10.6709 9.56333 10.3309 9.90406 9.91113 9.9043C9.49121 9.9043 9.1504 9.56348 9.15039 9.14355C9.15039 8.72363 9.49121 8.38281 9.91113 8.38281ZM13.2393 8.38281C13.659 8.38305 13.999 8.72377 13.999 9.14355C13.999 9.56333 13.659 9.90406 13.2393 9.9043C12.8193 9.9043 12.4785 9.56348 12.4785 9.14355C12.4785 8.72363 12.8193 8.38281 13.2393 8.38281ZM2.76172 6.0957C3.18146 6.09592 3.52148 6.43665 3.52148 6.85645C3.52127 7.27606 3.18133 7.616 2.76172 7.61621C2.34192 7.61621 2.00119 7.27619 2.00098 6.85645C2.00098 6.43652 2.34179 6.0957 2.76172 6.0957ZM6.08984 6.0957C6.50959 6.09592 6.84961 6.43665 6.84961 6.85645C6.8494 7.27606 6.50946 7.616 6.08984 7.61621C5.67005 7.61621 5.32932 7.27619 5.3291 6.85645C5.3291 6.43652 5.66992 6.0957 6.08984 6.0957ZM8.37695 6.0957C8.79687 6.09571 9.1377 6.43652 9.1377 6.85645C9.13748 7.27619 8.79674 7.6162 8.37695 7.61621C7.95716 7.61621 7.61642 7.27619 7.61621 6.85645C7.61621 6.43652 7.95703 6.0957 8.37695 6.0957ZM10.6641 6.0957C11.084 6.0957 11.4248 6.43652 11.4248 6.85645C11.4246 7.27619 11.0839 7.61621 10.6641 7.61621C10.2444 7.616 9.90451 7.27606 9.9043 6.85645C9.9043 6.43665 10.2443 6.09591 10.6641 6.0957ZM12.9521 6.0957C13.372 6.09581 13.7119 6.43659 13.7119 6.85645C13.7117 7.27612 13.3719 7.6161 12.9521 7.61621C12.5324 7.61621 12.1916 7.27619 12.1914 6.85645C12.1914 6.43652 12.5322 6.0957 12.9521 6.0957ZM4.37988 4.47754C4.79961 4.47777 5.13965 4.8185 5.13965 5.23828C5.13946 5.6579 4.79949 5.99781 4.37988 5.99805C3.96007 5.99805 3.61933 5.65804 3.61914 5.23828C3.61914 4.81835 3.95996 4.47754 4.37988 4.47754ZM5.99609 2.86133C6.41584 2.86154 6.75586 3.20227 6.75586 3.62207C6.75565 4.04168 6.41571 4.38162 5.99609 4.38184C5.5763 4.38184 5.23557 4.04182 5.23535 3.62207C5.23535 3.20214 5.57617 2.86133 5.99609 2.86133Z" fill="currentColor"/></svg></span>Migre sem parar de processar um único dia, com nossa equipe conduzindo a transição</li>
+        </ul>
+        <div class="cta">
+          <button class="submit" type="button" id="iniciar">Iniciar diagnóstico</button>
+          <p>Ao final, você recebe uma análise técnica gratuita da sua operação</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="entrada-img" role="img" aria-label="Retrato em retícula lilás"></div>
+</section>
+
+<!-- Perguntas, contato e enviado -->
+<section class="passo is-hidden" id="tela-passo">
+  <div class="progresso" aria-hidden="true"><span id="barra" style="width:25%"></span></div>
+  <header class="topo">
+    <div class="logo" aria-label="Sekke">
+      <img src="assets/login/sekke-brand-mark-reverse.svg" width="26" height="26" alt="" />
+      <img src="assets/login/sekke-wordmark-reverse.svg" width="75" height="21" alt="" />
+    </div>
+    <span class="contador" id="contador">01 / 04</span>
+  </header>
+
+  <main class="meio">
+    <!-- pergunta de escolha única -->
+    <form class="bloco" id="pergunta" novalidate>
+      <div class="kicker" id="p-kicker"></div>
+      <h2 id="p-titulo"></h2>
+      <div class="opcoes" id="p-opcoes" role="radiogroup"></div>
+      <div class="acoes">
+        <button class="voltar" type="button" id="p-voltar">Voltar</button>
+        <button class="submit" type="submit" id="p-continuar" disabled>Continuar</button>
+      </div>
+    </form>
+
+    <!-- dados de contato -->
+    <form class="bloco is-hidden" id="contato" novalidate>
+      <div class="kicker">Dados de contato</div>
+      <h2>Quase lá! Como podemos falar com você?</h2>
+      <div class="campos">
+        <div class="field"><label for="c-nome">Nome</label><div class="input"><svg class="ico-lock" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.43799 11.9272C4.85773 11.9275 5.19775 12.2682 5.19775 12.688C5.19754 13.1076 4.8576 13.4475 4.43799 13.4478C4.01819 13.4478 3.67746 13.1077 3.67725 12.688C3.67725 12.2681 4.01806 11.9272 4.43799 11.9272ZM11.563 11.9272C11.9827 11.9275 12.3228 12.2682 12.3228 12.688C12.3225 13.1076 11.9826 13.4475 11.563 13.4478C11.1432 13.4478 10.8025 13.1077 10.8022 12.688C10.8022 12.2681 11.1431 11.9272 11.563 11.9272ZM5.18799 9.86475C5.60773 9.86496 5.94775 10.2057 5.94775 10.6255C5.94754 11.0451 5.6076 11.385 5.18799 11.3853C4.76819 11.3853 4.42746 11.0452 4.42725 10.6255C4.42725 10.2056 4.76806 9.86475 5.18799 9.86475ZM10.813 9.86475C11.2327 9.86496 11.5728 10.2057 11.5728 10.6255C11.5725 11.0451 11.2326 11.385 10.813 11.3853C10.3932 11.3853 10.0525 11.0452 10.0522 10.6255C10.0522 10.2056 10.3931 9.86475 10.813 9.86475ZM6.87549 8.55225C7.29523 8.55246 7.63525 8.89319 7.63525 9.31299C7.63504 9.7326 7.2951 10.0725 6.87549 10.0728C6.45569 10.0728 6.11496 9.73273 6.11475 9.31299C6.11475 8.89306 6.45556 8.55225 6.87549 8.55225ZM9.12549 8.55225C9.54523 8.55246 9.88525 8.89319 9.88525 9.31299C9.88504 9.7326 9.5451 10.0725 9.12549 10.0728C8.70569 10.0728 8.36496 9.73273 8.36475 9.31299C8.36475 8.89306 8.70556 8.55225 9.12549 8.55225ZM6.87549 6.11475C7.29523 6.11496 7.63525 6.45569 7.63525 6.87549C7.63504 7.2951 7.2951 7.63504 6.87549 7.63525C6.45569 7.63525 6.11496 7.29523 6.11475 6.87549C6.11475 6.45556 6.45556 6.11475 6.87549 6.11475ZM9.12549 6.11475C9.54523 6.11496 9.88525 6.45569 9.88525 6.87549C9.88504 7.2951 9.5451 7.63504 9.12549 7.63525C8.70569 7.63525 8.36496 7.29523 8.36475 6.87549C8.36475 6.45556 8.70556 6.11475 9.12549 6.11475ZM6.12549 3.86475C6.54523 3.86496 6.88525 4.20569 6.88525 4.62549C6.88504 5.0451 6.5451 5.38504 6.12549 5.38525C5.70569 5.38525 5.36496 5.04523 5.36475 4.62549C5.36475 4.20556 5.70556 3.86475 6.12549 3.86475ZM9.87549 3.86475C10.2952 3.86496 10.6353 4.20569 10.6353 4.62549C10.635 5.0451 10.2951 5.38504 9.87549 5.38525C9.45569 5.38525 9.11496 5.04523 9.11475 4.62549C9.11475 4.20556 9.45556 3.86475 9.87549 3.86475ZM8.00049 2.55225C8.42023 2.55246 8.76025 2.89319 8.76025 3.31299C8.76004 3.7326 8.4201 4.07254 8.00049 4.07275C7.58069 4.07275 7.23996 3.73273 7.23975 3.31299C7.23975 2.89306 7.58056 2.55225 8.00049 2.55225Z" fill="currentColor"/></svg><input id="c-nome" autocomplete="name" placeholder="Digite seu nome" required /></div></div>
+        <div class="field"><label for="c-empresa">Empresa</label><div class="input"><svg aria-hidden="true" class="ico-lock" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"> <circle cx="8" cy="4" r="4.05518" fill="currentColor"/> <circle cx="20" cy="4" r="4.05518" fill="currentColor"/> <circle cx="32" cy="4" r="4.05518" fill="currentColor"/> <circle cx="44" cy="4" r="4.05518" fill="currentColor"/> <circle cx="56" cy="4" r="4.05518" fill="currentColor"/> <circle cx="4" cy="17" r="4.05518" fill="currentColor"/> <circle cx="18" cy="17" r="4.05518" fill="currentColor"/> <circle cx="32" cy="17" r="4.05518" fill="currentColor"/> <circle cx="46" cy="17" r="4.05518" fill="currentColor"/> <circle cx="60" cy="17" r="4.05518" fill="currentColor"/> <circle cx="8" cy="32" r="4.05518" fill="currentColor"/> <circle cx="56" cy="32" r="4.05518" fill="currentColor"/> <circle cx="8" cy="46" r="4.05518" fill="currentColor"/> <circle cx="56" cy="46" r="4.05518" fill="currentColor"/> <circle cx="8" cy="60" r="4.05518" fill="currentColor"/> <circle cx="20" cy="60" r="4.05518" fill="currentColor"/> <circle cx="32" cy="60" r="4.05518" fill="currentColor"/> <circle cx="44" cy="60" r="4.05518" fill="currentColor"/> <circle cx="56" cy="60" r="4.05518" fill="currentColor"/> <circle cx="23" cy="38" r="4.05518" fill="currentColor"/> <circle cx="41" cy="38" r="4.05518" fill="currentColor"/> </svg><input id="c-empresa" autocomplete="organization" placeholder="Digite o nome da empresa" required /></div></div>
+        <div class="field"><label for="c-email">E-mail</label><div class="input"><svg class="ico-lock" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75879 10.7979C3.178 10.7979 3.51855 11.1375 3.51855 11.5567C3.51846 11.9758 3.17794 12.3155 2.75879 12.3155C2.33976 12.3153 2.0001 11.9757 2 11.5567C2 11.1376 2.3397 10.798 2.75879 10.7979ZM5.37988 10.7979C5.79895 10.7981 6.13867 11.1376 6.13867 11.5567C6.13858 11.9757 5.79889 12.3153 5.37988 12.3155C4.96073 12.3155 4.62021 11.9758 4.62012 11.5567C4.62012 11.1375 4.96067 10.7979 5.37988 10.7979ZM8 10.7979C8.41921 10.7979 8.75879 11.1375 8.75879 11.5567C8.75869 11.9758 8.41915 12.3155 8 12.3155C7.58089 12.3154 7.24131 11.9758 7.24121 11.5567C7.24121 11.1375 7.58083 10.798 8 10.7979ZM10.6211 10.7979C11.0401 10.7982 11.3799 11.1376 11.3799 11.5567C11.3798 11.9757 11.04 12.3152 10.6211 12.3155C10.2019 12.3155 9.86142 11.9758 9.86133 11.5567C9.86133 11.1375 10.2019 10.7979 10.6211 10.7979ZM13.2412 10.7979C13.6604 10.7979 14 11.1375 14 11.5567C13.9999 11.9758 13.6603 12.3154 13.2412 12.3155C12.8221 12.3155 12.4825 11.9758 12.4824 11.5567C12.4824 11.1375 12.822 10.7979 13.2412 10.7979ZM2.75879 8.41997C3.17789 8.41997 3.51837 8.75971 3.51855 9.17876C3.51855 9.59797 3.178 9.93853 2.75879 9.93853C2.3397 9.93839 2 9.59789 2 9.17876C2.00019 8.7598 2.33981 8.42011 2.75879 8.41997ZM13.2412 8.41997C13.6603 8.42001 13.9998 8.75973 14 9.17876C14 9.59795 13.6604 9.93849 13.2412 9.93853C12.822 9.93853 12.4824 9.59797 12.4824 9.17876C12.4826 8.75971 12.8221 8.41997 13.2412 8.41997ZM8 8.17681C8.41908 8.17681 8.75858 8.51657 8.75879 8.9356C8.75879 9.35481 8.41921 9.69536 8 9.69536C7.58083 9.69531 7.24121 9.35478 7.24121 8.9356C7.24142 8.5166 7.58096 8.17686 8 8.17681ZM6.50293 7.05376C6.92189 7.05391 7.26152 7.3936 7.26172 7.81255C7.26172 8.23167 6.92201 8.57217 6.50293 8.57232C6.08372 8.57232 5.74316 8.23176 5.74316 7.81255C5.74336 7.39351 6.08384 7.05376 6.50293 7.05376ZM9.49707 7.05376C9.91616 7.05376 10.2566 7.39351 10.2568 7.81255C10.2568 8.23176 9.91628 8.57232 9.49707 8.57232C9.07807 8.57207 8.73828 8.23161 8.73828 7.81255C8.73848 7.39366 9.07819 7.05401 9.49707 7.05376ZM2.75879 6.06157C3.17788 6.06157 3.51837 6.40131 3.51855 6.82036C3.51855 7.23957 3.178 7.58013 2.75879 7.58013C2.3397 7.57999 2 7.23949 2 6.82036C2.00019 6.4014 2.33981 6.06171 2.75879 6.06157ZM13.2412 6.06157C13.6603 6.06161 13.9998 6.40134 14 6.82036C14 7.23955 13.6604 7.58009 13.2412 7.58013C12.822 7.58013 12.4824 7.23957 12.4824 6.82036C12.4826 6.40131 12.8221 6.06157 13.2412 6.06157ZM5.00488 5.83696C5.42393 5.83696 5.76439 6.17677 5.76465 6.59575C5.76465 7.01496 5.42409 7.35552 5.00488 7.35552C4.58582 7.35534 4.24609 7.01486 4.24609 6.59575C4.24636 6.17688 4.58598 5.83714 5.00488 5.83696ZM10.9951 5.83696C11.4141 5.83704 11.7536 6.17681 11.7539 6.59575C11.7539 7.01492 11.4143 7.35544 10.9951 7.35552C10.5759 7.35552 10.2363 7.01496 10.2363 6.59575C10.2366 6.17677 10.5761 5.83696 10.9951 5.83696ZM2.75879 3.68462C3.17791 3.68462 3.51841 4.02432 3.51855 4.44341C3.51855 4.86262 3.178 5.20318 2.75879 5.20318C2.3397 5.20304 2 4.86253 2 4.44341C2.00014 4.0244 2.33978 3.68476 2.75879 3.68462ZM5.37988 3.68462C5.79886 3.68479 6.13853 4.02442 6.13867 4.44341C6.13867 4.86252 5.79895 5.20301 5.37988 5.20318C4.96067 5.20318 4.62012 4.86262 4.62012 4.44341C4.62026 4.02432 4.96076 3.68462 5.37988 3.68462ZM8 3.68462C8.41912 3.68462 8.75865 4.02432 8.75879 4.44341C8.75879 4.86262 8.41921 5.20318 8 5.20318C7.58083 5.20313 7.24121 4.86259 7.24121 4.44341C7.24135 4.02435 7.58092 3.68467 8 3.68462ZM10.6211 3.68462C11.04 3.68488 11.3797 4.02448 11.3799 4.44341C11.3799 4.86246 11.0401 5.20292 10.6211 5.20318C10.2019 5.20318 9.86133 4.86262 9.86133 4.44341C9.86147 4.02432 10.202 3.68462 10.6211 3.68462ZM13.2412 3.68462C13.6603 3.68466 13.9999 4.02434 14 4.44341C14 4.8626 13.6604 5.20313 13.2412 5.20318C12.822 5.20318 12.4824 4.86262 12.4824 4.44341C12.4826 4.02432 12.8221 3.68462 13.2412 3.68462Z" fill="currentColor"/></svg><input id="c-email" type="email" autocomplete="email" placeholder="nome@empresa.com" required /></div></div>
+        <div class="field"><label for="c-whats">WhatsApp</label><div class="input"><svg class="ico-lock" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.37549 11.9272C5.79523 11.9275 6.13525 12.2682 6.13525 12.688C6.13504 13.1076 5.7951 13.4475 5.37549 13.4478C4.95569 13.4478 4.61496 13.1077 4.61475 12.688C4.61475 12.2681 4.95556 11.9272 5.37549 11.9272ZM8.00049 11.9272C8.42023 11.9275 8.76025 12.2682 8.76025 12.688C8.76004 13.1076 8.4201 13.4475 8.00049 13.4478C7.58069 13.4478 7.23996 13.1077 7.23975 12.688C7.23975 12.2681 7.58056 11.9272 8.00049 11.9272ZM10.6255 11.9272C11.0452 11.9275 11.3853 12.2682 11.3853 12.688C11.385 13.1076 11.0451 13.4475 10.6255 13.4478C10.2057 13.4478 9.86496 13.1077 9.86475 12.688C9.86475 12.2681 10.2056 11.9272 10.6255 11.9272ZM8.00049 9.86475C8.42023 9.86496 8.76025 10.2057 8.76025 10.6255C8.76004 11.0451 8.4201 11.385 8.00049 11.3853C7.58069 11.3853 7.23996 11.0452 7.23975 10.6255C7.23975 10.2056 7.58056 9.86475 8.00049 9.86475ZM5.37549 9.5835C5.79523 9.58371 6.13525 9.92444 6.13525 10.3442C6.13504 10.7639 5.7951 11.1038 5.37549 11.104C4.95569 11.104 4.61496 10.764 4.61475 10.3442C4.61475 9.92431 4.95556 9.5835 5.37549 9.5835ZM10.6255 9.5835C11.0452 9.58371 11.3853 9.92444 11.3853 10.3442C11.385 10.7639 11.0451 11.1038 10.6255 11.104C10.2057 11.104 9.86496 10.764 9.86475 10.3442C9.86475 9.92431 10.2056 9.5835 10.6255 9.5835ZM5.37549 7.23975C5.79523 7.23996 6.13525 7.58069 6.13525 8.00049C6.13504 8.4201 5.7951 8.76004 5.37549 8.76025C4.95569 8.76025 4.61496 8.42023 4.61475 8.00049C4.61475 7.58056 4.95556 7.23975 5.37549 7.23975ZM10.6255 7.23975C11.0452 7.23996 11.3853 7.58069 11.3853 8.00049C11.385 8.4201 11.0451 8.76004 10.6255 8.76025C10.2057 8.76025 9.86496 8.42023 9.86475 8.00049C9.86475 7.58056 10.2056 7.23975 10.6255 7.23975ZM5.37549 4.896C5.79523 4.89621 6.13525 5.23694 6.13525 5.65674C6.13504 6.07635 5.7951 6.41629 5.37549 6.4165C4.95569 6.4165 4.61496 6.07648 4.61475 5.65674C4.61475 5.23681 4.95556 4.896 5.37549 4.896ZM10.6255 4.896C11.0452 4.89621 11.3853 5.23694 11.3853 5.65674C11.385 6.07635 11.0451 6.41629 10.6255 6.4165C10.2057 6.4165 9.86496 6.07648 9.86475 5.65674C9.86475 5.23681 10.2056 4.896 10.6255 4.896ZM5.37549 2.55225C5.79523 2.55246 6.13525 2.89319 6.13525 3.31299C6.13504 3.7326 5.7951 4.07254 5.37549 4.07275C4.95569 4.07275 4.61496 3.73273 4.61475 3.31299C4.61475 2.89306 4.95556 2.55225 5.37549 2.55225ZM8.00049 2.55225C8.42023 2.55246 8.76025 2.89319 8.76025 3.31299C8.76004 3.7326 8.4201 4.07254 8.00049 4.07275C7.58069 4.07275 7.23996 3.73273 7.23975 3.31299C7.23975 2.89306 7.58056 2.55225 8.00049 2.55225ZM10.6255 2.55225C11.0452 2.55246 11.3853 2.89319 11.3853 3.31299C11.385 3.7326 11.0451 4.07254 10.6255 4.07275C10.2057 4.07275 9.86496 3.73273 9.86475 3.31299C9.86475 2.89306 10.2056 2.55225 10.6255 2.55225Z" fill="currentColor"/></svg><input id="c-whats" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(00) 00000-0000" maxlength="15" required /></div></div>
+      </div>
+      <div class="acoes">
+        <button class="voltar" type="button" id="c-voltar">Voltar</button>
+        <button class="submit" type="submit" id="c-enviar" disabled>Enviar diagnóstico</button>
+      </div>
+    </form>
+
+    <!-- enviado -->
+    <div class="bloco enviado is-hidden" id="enviado">
+      <svg class="sent-ico" width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="16" cy="45" r="4.05518" fill="currentColor"></circle><circle cx="7" cy="36" r="4.05518" fill="currentColor"></circle><circle cx="24" cy="36" r="4.05518" fill="currentColor"></circle><circle cx="33" cy="28" r="4.05518" fill="currentColor"></circle><circle cx="42" cy="19" r="4.05518" fill="currentColor"></circle><circle cx="31" cy="45" r="4.05518" fill="currentColor"></circle><circle cx="40" cy="36" r="4.05518" fill="currentColor"></circle><circle cx="48" cy="28" r="4.05518" fill="currentColor"></circle><circle cx="57" cy="19" r="4.05518" fill="currentColor"></circle></svg>
+      <h2>Diagnóstico enviado</h2>
+      <p>Recebemos suas respostas. Em breve nossa equipe entra em contato com a análise técnica da sua operação.</p>
+      <button class="submit" type="button" id="recomecar">Voltar ao início</button>
+    </div>
+  </main>
+
+  <footer class="ajuda"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"> <circle cx="58.95" cy="39.22" r="4.05518" fill="currentColor"/> <circle cx="51.73" cy="51.73" r="4.05518" fill="currentColor"/> <circle cx="39.22" cy="58.95" r="4.05518" fill="currentColor"/> <circle cx="24.78" cy="58.95" r="4.05518" fill="currentColor"/> <circle cx="12.27" cy="51.73" r="4.05518" fill="currentColor"/> <circle cx="5.05" cy="39.22" r="4.05518" fill="currentColor"/> <circle cx="5.05" cy="24.78" r="4.05518" fill="currentColor"/> <circle cx="12.27" cy="12.27" r="4.05518" fill="currentColor"/> <circle cx="24.78" cy="5.05" r="4.05518" fill="currentColor"/> <circle cx="39.22" cy="5.05" r="4.05518" fill="currentColor"/> <circle cx="51.73" cy="12.27" r="4.05518" fill="currentColor"/> <circle cx="58.95" cy="24.78" r="4.05518" fill="currentColor"/> <circle cx="22.91" cy="20.75" r="4.05518" fill="currentColor"/> <circle cx="32.0" cy="15.5" r="4.05518" fill="currentColor"/> <circle cx="41.09" cy="20.75" r="4.05518" fill="currentColor"/> <circle cx="34.0" cy="31.5" r="4.05518" fill="currentColor"/> <circle cx="32.0" cy="47.0" r="4.05518" fill="currentColor"/> </svg><span>Precisa de ajuda?</span> <b>Fale com a gente</b></footer>
+</section>
+
+<script>
+/* Perguntas do diagnóstico (Figma: Account Setup → 01 … 06) */
+const PERGUNTAS = [
+  { kicker: "Conte sobre sua operação", titulo: "Qual é o estágio atual da sua operação?", etapa: 1,
+    opcoes: ["Opero um gateway com volume recorrente", "Possuo um gateway em fase de estruturação", "Estou em processo de migração de plataforma", "Ainda não opero e pretendo estruturar um gateway"] },
+  { kicker: "Conte sobre sua operação", titulo: "Qual é a origem da sua operação?", etapa: 1,
+    opcoes: ["Vendo em plataformas como Hotmart, Kiwify e Cakto e quero estruturar um gateway próprio", "Possuo um e-commerce ou serviço e quero processar pagamentos de forma independente", "Estou iniciando e ainda estruturando o negócio"] },
+  { kicker: "Conheça melhor o seu negócio", titulo: "Qual segmento melhor representa sua operação?", etapa: 2,
+    opcoes: ["Infoprodutos e negócios digitais", "Comércio eletrônico e varejo", "Serviços recorrentes e assinaturas", "Operação mista, com múltiplos segmentos"] },
+  { kicker: "Conheça melhor o seu negócio", titulo: "Qual é o seu volume mensal de vendas?", etapa: 2,
+    opcoes: ["Acima de R$ 500 mil", "Entre R$ 100 mil e R$ 500 mil", "Até R$ 100 mil", "Ainda não possuo vendas recorrentes"] },
+  { kicker: "Entenda o que falta para avançar", titulo: "Você possui estrutura ou parceiros para liquidação e adquirência?", etapa: 3,
+    opcoes: ["Sim, já possuo parceiros ou conhecimento na área", "Ainda não, mas preciso de orientação sobre o tema", "Ainda não conheço esse aspecto da operação"] },
+  { kicker: "Entenda o que falta para avançar", titulo: "Quando você pretende avançar com seu gateway?", etapa: 3,
+    opcoes: ["Quero avançar com prioridade", "Estou avaliando para os próximos meses", "Ainda não tenho uma data definida"] },
+];
+const LETRAS = "ABCD";
+const $ = (id) => document.getElementById(id);
+const telaEntrada = $("tela-entrada"), telaPasso = $("tela-passo");
+const fPergunta = $("pergunta"), fContato = $("contato"), blocoEnviado = $("enviado");
+const continuar = $("p-continuar"), enviar = $("c-enviar");
+const respostas = [];
+let passo = 0; // 0 entrada · 1–6 perguntas · 7 contato · 8 enviado
+const ESTADOS = ["entrada", "p1", "p2", "p3", "p4", "p5", "p6", "contato", "enviado"];
+
+function report() { if (window.parent !== window) window.parent.postMessage({ sekkeFlow: ESTADOS[passo] }, "*"); }
+function progresso(etapa) {
+  $("barra").style.width = (etapa / 4) * 100 + "%";
+  $("contador").textContent = String(Math.min(etapa, 4)).padStart(2, "0") + " / 04";
+}
+function mostrarPergunta(i) {
+  const p = PERGUNTAS[i];
+  $("p-kicker").textContent = p.kicker;
+  $("p-titulo").textContent = p.titulo;
+  $("p-opcoes").innerHTML = p.opcoes.map((t, k) =>
+    '<button type="button" class="opcao' + (respostas[i] === k ? " on" : "") + '" role="radio" aria-checked="' + (respostas[i] === k) + '" data-k="' + k + '">' +
+    '<span class="tecla" aria-hidden="true">' + LETRAS[k] + "</span><span>" + t + "</span></button>").join("");
+  continuar.disabled = respostas[i] === undefined;
+  $("p-voltar").textContent = "Voltar";
+  progresso(p.etapa);
+}
+function ir(n) {
+  passo = Math.max(0, Math.min(8, n));
+  telaEntrada.classList.toggle("is-hidden", passo !== 0);
+  telaPasso.classList.toggle("is-hidden", passo === 0);
+  fPergunta.classList.toggle("is-hidden", !(passo >= 1 && passo <= 6));
+  fContato.classList.toggle("is-hidden", passo !== 7);
+  blocoEnviado.classList.toggle("is-hidden", passo !== 8);
+  if (passo >= 1 && passo <= 6) mostrarPergunta(passo - 1);
+  if (passo >= 7) progresso(4);
+  window.scrollTo(0, 0);
+  report();
+}
+
+// escolher uma opção (clique ou tecla A–D) libera o "Continuar"
+$("p-opcoes").addEventListener("click", (e) => {
+  const b = e.target.closest(".opcao"); if (!b) return;
+  respostas[passo - 1] = +b.dataset.k;
+  $("p-opcoes").querySelectorAll(".opcao").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+  continuar.disabled = false;
+});
+document.addEventListener("keydown", (e) => {
+  if (passo < 1 || passo > 6 || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = LETRAS.indexOf(e.key.toUpperCase());
+  const b = $("p-opcoes").querySelectorAll(".opcao")[k];
+  if (k >= 0 && b) { b.click(); b.focus(); }
+});
+$("iniciar").addEventListener("click", () => ir(1));
+fPergunta.addEventListener("submit", (e) => { e.preventDefault(); if (!continuar.disabled) ir(passo + 1); });
+$("p-voltar").addEventListener("click", () => ir(passo - 1));
+$("c-voltar").addEventListener("click", () => ir(6));
+$("recomecar").addEventListener("click", () => { respostas.length = 0; fContato.reset(); atualizarContato(); ir(0); });
+
+// contato: máscara do WhatsApp e botão ativo com tudo preenchido
+const whats = $("c-whats");
+whats.addEventListener("input", () => {
+  const d = whats.value.replace(/\D/g, "").slice(0, 11);
+  whats.value = d.length > 6 ? "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7)
+    : d.length > 2 ? "(" + d.slice(0, 2) + ") " + d.slice(2) : d.length ? "(" + d : "";
+});
+function atualizarContato() { enviar.disabled = ![...fContato.querySelectorAll("input")].every((i) => i.value.trim()) || enviar.classList.contains("is-loading"); }
+fContato.addEventListener("input", atualizarContato);
+fContato.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (enviar.disabled) return;
+  enviar.classList.add("is-loading"); enviar.disabled = true;
+  enviar.innerHTML = '<img class="spinner" src="assets/login/spinner.svg" width="16" height="16" alt="Enviando" />';
+  setTimeout(() => { // exemplo: aqui entraria o envio do diagnóstico
+    enviar.classList.remove("is-loading"); enviar.textContent = "Enviar diagnóstico"; atualizarContato();
+    ir(8);
+  }, 1500);
+});
+
+/* Estados do fluxo (?estado=...), usados no menu */
+const estado = new URLSearchParams(location.search).get("estado") || "entrada";
+const CONTATO = [["c-nome", "Amanda Merien"], ["c-empresa", "Sekke"], ["c-email", "amanda@sekke.com"], ["c-whats", "11987871321"]];
+const n0 = ESTADOS.indexOf(estado);
+if (n0 > 0) {
+  for (let i = 0; i < Math.min(n0 - 1, 6); i++) respostas[i] = 0; // perguntas anteriores já respondidas
+  if (n0 >= 7) CONTATO.forEach(([id, v]) => { $(id).value = v; $(id).dispatchEvent(new Event("input", { bubbles: true })); });
+}
+ir(n0 < 0 ? 0 : n0);
+
+/* Animação dentro do menu (em loop): o cursor inicia o diagnóstico, responde as
+   perguntas, preenche o contato, envia e o fluxo recomeça da entrada. */
+const ESCOLHAS = [0, 0, 0, 1, 1, 0]; // respostas da demonstração
+if (estado === "entrada" && window.DemoCursor && DemoCursor.enabled()) (async () => {
+  await DemoCursor.whenVisible();
+  const c = DemoCursor();
+  await c.show();
+  await c.moveTo($("iniciar")); await c.click($("iniciar"));
+  for (let i = 0; i < 6; i++) {
+    await c.wait(350);
+    const op = $("p-opcoes").querySelectorAll(".opcao")[ESCOLHAS[i]];
+    await c.moveTo(op); await c.click(op);
+    await c.moveTo(continuar); await c.click(continuar);
+  }
+  for (const [id, v] of CONTATO) { await c.moveTo($(id)); await c.click($(id)); await c.type($(id), v); }
+  await c.moveTo(enviar); await c.click(enviar);
+  await c.wait(2600); // loading + enviado
+  await c.hide();
+  DemoCursor.restart("entrada", 1200);
+})();
+</script>
+</body>
+</html>
